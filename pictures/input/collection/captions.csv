@@ -1,0 +1,21 @@
+﻿file,caption_en,caption_vi,source_url
+c01_fruits.jpg,a pile of colorful fruits,đống trái cây nhiều màu,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg
+c02_baboon.jpg,close-up face of a baboon with a colorful nose,cận cảnh mặt khỉ đầu chó mũi sặc sỡ,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/baboon.jpg
+c03_building.jpg,facade of a tall building with many windows,mặt tiền toà nhà cao nhiều cửa sổ,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/building.jpg
+c04_home.jpg,living room interior with furniture,nội thất phòng khách có bàn ghế,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/home.jpg
+c05_orange.jpg,a single orange fruit,một quả cam,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/orange.jpg
+c06_apple.jpg,a single red apple,một quả táo đỏ,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/apple.jpg
+c07_butterfly.jpg,a butterfly on a flower,con bướm đậu trên hoa,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/butterfly.jpg
+c08_candies.jpg,colorful round candies on a table,kẹo tròn nhiều màu trên bàn,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/smarties.png
+c09_chessboard.jpg,a chessboard calibration pattern,bàn cờ vua đen trắng,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/board.jpg
+c10_graffiti.jpg,graffiti painted on a wall,tranh vẽ graffiti trên tường,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/graf1.png
+c11_aerial.jpg,aerial view of fields and roads,ảnh chụp từ trên cao cánh đồng và đường,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/aero1.jpg
+c12_toy_whale.jpg,toys and a rubber whale on a table,đồ chơi và cá voi cao su trên bàn,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/rubberwhale1.png
+c13_basketball.jpg,basketball game in an indoor court,trận bóng rổ trong nhà thi đấu,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/basketball1.png
+c14_box_scene.jpg,boxes and objects on a cluttered desk,hộp và đồ vật trên bàn bừa bộn,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/box_in_scene.png
+c15_fish.jpg,a fish swimming in water,con cá bơi trong nước,https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/HappyFish.jpg
+c16_coffee.jpg,a cup of coffee on a saucer,tách cà phê trên đĩa,https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/coffee.png
+c17_cat.jpg,an orange tabby cat,con mèo mướp màu cam,https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/chelsea.png
+c18_rocket.jpg,a rocket on the launch pad,tên lửa trên bệ phóng,https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/rocket.jpg
+c19_motorcycle.jpg,a motorcycle parked indoors,chiếc xe máy đậu trong nhà,https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/motorcycle_left.png
+c20_galaxies.jpg,deep space with many galaxies,không gian sâu với nhiều thiên hà,https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/hubble_deep_field.jpg
