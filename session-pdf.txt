@@ -1,0 +1,77 @@
+NHẬP MÔN XỬ LÝ ẢNH VÀ VIDEO Đồ án cuối kỳ
+ĐỒ ÁN CUỐI KỲ
+Intelligent Media Restoration &
+Semantic Archiving Studio
+Học phần: Nhập môn xử lý ảnh và video Nhóm: 3 sinh viên
+1 Mục tiêu
+Từ những yêu cầu cho trước, các nhóm được tự do tìm hiểu, lựa chọn phương pháp xử lý ảnh
+và video, mô hình, framework và thư viện. Từ đó trực tiếp hiểu, vận dụng sáng tạo và xây
+dựng một ứng dụng cụ thể.
+2 Yêu cầu
+Từ những vài tấm ảnh chụp cùng một cảnh nhưng bị nhòe, nhiễu hoặc thiếu sáng, ta cần ghép
+các ảnh lại, làm rõ ảnh, làm nổi chủ thể, rồi sau này tìm lại cảnh đó trong bộ sưu tập chỉ bằng
+một câu mô tả.
+Xây dựng ứng dụng web nhận ảnh đơn hoặc một bộ gồm 2 đến 3 ảnh cùng một cảnh và có
+vùng chồng lấp. Ứng dụng gồm bốn bước nối tiếp nhau: căn chỉnh, phục hồi, xử lý theo chiều
+sâu và tìm ảnh. Kết quả của bước trước là đầu vào của bước sau. Từ giao diện, người dùng phải
+chạy trọn được một ví dụ qua cả bốn bước.
+3 Tính năng bắt buộc
+1. Căn chỉnh và hợp nhất. Các ảnh chụp cùng một cảnh thường lệch nhau về góc và vị trí,
+nên cần ghép lại để dùng chung một khung.
+• Đầu vào: 2 đến 3 ảnh cùng cảnh.
+• Đầu ra: một ảnh ghép, kèm trạng thái accepted hoặc rejected và lý do.
+Ứng dụng tự động tìm các cặp điểm giống nhau giữa các ảnh, ước lượng phép biến đổi và
+ghép chúng vào cùng một hệ tọa độ. Hiển thị các cặp điểm trước và sau khi lọc, các cặp điểm
+được giữ lại (inlier), ảnh chồng sau khi biến đổi (warp) và vùng pixel hợp lệ. Nếu ghép thất
+bại, cho người dùng chọn chỉ xử lý ảnh tham chiếu.
+2. Phục hồi ảnh. Làm rõ lại ảnh bị hỏng để dùng được trong các bước sau.
+• Đầu vào: ảnh ghép, hoặc ảnh đơn nếu người dùng chỉ đưa một ảnh.
+• Đầu ra: ảnh đã phục hồi.
+Nhóm chọn một kiểu hỏng ảnh chính để tập trung xử lý, chẳng hạn nhiễu, nén JPEG, nhòe
+hoặc chiếu sáng không đều. So sánh ảnh bị hỏng, kết quả của một phương pháp cổ điển
+làm mốc (baseline) và kết quả của một phương pháp khác do nhóm chọn. Hiển thị cùng
+một vùng chi tiết trước và sau xử lý, kèm ảnh sai khác so với ảnh sạch khi có ảnh sạch.
+3. Xử lý theo chiều sâu. Giúp làm nổi chủ thể bằng cách xử lý vùng gần và vùng xa khác
+nhau, giống chế độ chụp chân dung.
+• Đầu vào: ảnh đã phục hồi.
+Phục hồi và tìm kiếm ảnh Trang 1/2
+NHẬP MÔN XỬ LÝ ẢNH VÀ VIDEO Đồ án cuối kỳ
+• Đầu ra: bản đồ độ sâu (depth map), vùng chọn và ảnh có hiệu ứng.
+Ứng dụng ước lượng độ gần/xa của từng vùng trong ảnh (relative depth), rồi dùng vùng
+chọn mềm, có mép chuyển mờ dần, để áp hiệu ứng như làm mờ hậu cảnh. Cho phép đổi
+cường độ hiệu ứng, xem bản đồ độ sâu, vùng chọn và biên đối tượng. Lưu riêng ảnh phục
+hồi và ảnh có hiệu ứng.
+4. Tìm ảnh bằng câu mô tả. Người dùng gõ một câu mô tả và nhận lại các cảnh phù hợp nhất
+trong bộ sưu tập.
+• Đầu vào: ảnh đã phục hồi và ảnh có hiệu ứng, cùng câu mô tả.
+• Đầu ra: danh sách cảnh liên quan, mỗi cảnh kèm điểm tương đồng với câu mô tả.
+Dùng một mô hình ảnh–văn bản có sẵn, trong đó một phần biến ảnh thành vector, một
+phần biến câu mô tả thành vector, và hai phần phải thuộc cùng một mô hình để so sánh
+được với nhau. Mặc định lập chỉ mục tìm kiếm từ ảnh đã phục hồi. Ghi rõ các ngôn ngữ
+truy vấn được hỗ trợ.
+5. Giao diện và kết quả. Toàn bộ quy trình phải thao tác được trên trình duyệt. Cho người
+dùng tải ảnh lên, chọn cấu hình, xem tiến trình và kết quả của từng bước. Báo rõ lỗi đầu
+vào hoặc thiếu model. Cho phép xuất kết quả và bộ sưu tập ảnh để dựng lại chỉ mục tìm
+kiếm sau khi khởi động lại ứng dụng.
+4 Kiểm tra ứng dụng
+Chọn một bộ ảnh nhỏ, tự chụp hoặc được phép sử dụng. Có thể dùng lại ảnh giữa các lượt kiểm
+tra.
+• Một lượt chạy hoàn chỉnh. Tải bộ ảnh cùng cảnh, xem ảnh ghép, so ảnh trước và sau phục
+hồi, rồi đổi cường độ hiệu ứng theo chiều sâu. Nhập một câu mô tả và chỉ ra cảnh phù hợp
+trong kết quả tìm kiếm.
+• Các tình huống lỗi. Thử chẳng hạn hai ảnh khác cảnh hoặc truy vấn trống. Ghi lại thông
+báo của ứng dụng và cách người dùng có thể tiếp tục.
+Dùng ảnh chụp màn hình hoặc đoạn demo để minh họa kết quả. Nêu ngắn gọn các hạn chế
+nhóm quan sát được.
+5 Bài nộp và trình bày
+Nộp một file final_group_<ID>.zip gồm:
+1. Source và README. Kèm mã ứng dụng và bảng đóng góp. Ghi lệnh chạy local và cách lấy
+model hoặc weights nếu cần.
+2. Dữ liệu và kết quả. Kèm ảnh ví dụ được phép chia sẻ hoặc ghi nguồn và cách lấy ảnh. Lưu
+kết quả minh họa.
+3. Báo cáo và slides PDF. Báo cáo tối đa 10 trang nội dung, tài liệu tham khảo và phụ lục tính
+riêng. Trình bày cách dùng ứng dụng, lựa chọn kỹ thuật, kết quả kiểm tra và hạn chế quan
+sát được.
+4. Demo. Gửi link web công khai chạy trực tiếp. Nếu hosting hoặc quota cản trở việc truy cập,
+nộp ứng dụng web chạy local kèm video.
+Phục hồi và tìm kiếm ảnh Trang 2/2

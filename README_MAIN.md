@@ -1,0 +1,134 @@
+# Final Project — README và trạng thái theo phân công
+
+README này tổng hợp phần TV1 đã làm, trạng thái đối chiếu với workbook và các
+bước tiếp theo cho TV2/TV3. Phạm vi hiện tại của repository chủ yếu là bước 1
+(căn chỉnh và ghép ảnh); chưa có ứng dụng web hoàn chỉnh hay các bước phục hồi,
+xử lý chiều sâu và tìm kiếm đã tích hợp.
+
+## Trạng thái hiện tại đối chiếu workbook
+
+Workbook tham chiếu: [`Ke_hoach_do_an_cuoi_ky.xlsx`](Ke_hoach_do_an_cuoi_ky.xlsx).
+Đã rà soát workbook ngày 14/12/2026:
+
+| Sheet | Trạng thái đang ghi trong workbook | Bằng chứng trong repository |
+|---|---|---|
+| Công việc | Các việc vẫn là `Chưa làm`, 0% | Các việc stitching TV1 (mã 5–11) đã có code và test; các việc setup/integrate/bài nộp còn thiếu hoặc một phần. |
+| Đối chiếu yêu cầu | `0 / 29` ý đạt; các dòng là `Chưa` | Có bằng chứng cho một phần yêu cầu của bước ghép ảnh, chưa đủ để đánh dấu các yêu cầu tích hợp toàn ứng dụng. |
+| Kiểm thử | Các ca vẫn là `Chưa chạy`; cột kết quả thực tế và ảnh chụp còn trống | KT05, KT06, KT12 đã chạy ở mức module stitching; KT01/KT02 end-to-end chưa thể xác nhận vì các bước khác chưa tích hợp. |
+
+Các trạng thái trong Excel chưa được tự động sửa. Hãy cập nhật chúng sau khi
+nhóm kiểm tra và đính kèm bằng chứng thực tế; không lấy test module thay cho
+lượt chạy toàn ứng dụng.
+
+## TV1 — phần đã làm và phần còn lại
+
+### Đã có trong module stitching (công việc 5–11)
+
+- Chọn SIFT + BFMatcher L2, Lowe ratio test và RANSAC với homography; lý do
+  chọn và giới hạn được ghi trong [`pictures/README.md`](pictures/README.md).
+- Tìm/so khớp đặc trưng cho 1–3 ảnh; lọc match và kiểm tra inlier.
+- Warp, blend panorama và tạo `valid_mask`; trả `accepted`/`rejected` cùng lý do.
+- Lưu hình match trước/sau lọc, inlier, `warp_overlay.jpg`, `valid_mask.png` và
+  `summary.json`.
+- Ảnh đơn bỏ qua bước ghép. Khi bị từ chối, CLI tương tác cho chọn ảnh tham
+  chiếu khác để thử lại; Enter giữ ảnh hiện tại làm ảnh dự phòng.
+- Có chế độ chạy ảnh clean của S1–S4 hàng loạt.
+
+Mã nguồn chính: [`pictures/stitching.py`](pictures/stitching.py). Test tự động
+nằm trong [`pictures/test_stitching.py`](pictures/test_stitching.py).
+
+### Kết quả kiểm thử TV1 hiện có
+
+`python -m pytest pictures\test_stitching.py -v` đã chạy **35 tests passed**.
+Runner các ca TV1 cũng báo PASS cho:
+
+| Ca | Kết quả đã quan sát |
+|---|---|
+| KT02 — lượt đủ bốn bước với bộ 2 ảnh | Chưa xác nhận end-to-end vì bước 2–4 và ứng dụng web chưa tích hợp. |
+| KT05 — hai ảnh khác cảnh | `rejected`; 5/26 inlier (19,2%); có thông báo nguyên nhân và ảnh tham chiếu dự phòng. |
+| KT06 — overlap thấp | `rejected`; overlap 4,5%, thấp hơn ngưỡng 10%. |
+| KT12 — ảnh xám PNG/JPEG | Cả hai bị từ chối với `color_image_required`. |
+
+Report và hình chẩn đoán được tạo bởi [`pictures/validate.py`](pictures/validate.py)
+tại `pictures/results/tv1_validation/`. Tuy nhiên, các ô KT05/06/12 trong workbook
+vẫn ghi `Chưa chạy` cho đến khi nhóm điền kết quả, cách tiếp tục và ảnh chụp.
+
+### TV1 còn cần làm
+
+| Mã việc | Trạng thái theo code hiện có |
+|---|---|
+| 1 — cấu trúc repo/môi trường | Một phần: đã có mã, dữ liệu và hướng dẫn trong `pictures/`; chưa có đủ cấu trúc `app/`, `steps/`, `models/`, `data/`, `docs/` như workbook yêu cầu. |
+| 27 — nối pipeline bốn bước | Chưa hoàn thành; cần hợp đồng I/O và module của TV2/TV3 trước khi tích hợp. |
+| 28 — kiểm tra đầu vào/báo lỗi | Một phần: module ghép kiểm tra số ảnh, định dạng/đọc ảnh, kích thước và ảnh xám; lỗi truy vấn/model và luồng giao diện thuộc phần tích hợp. |
+| 37 — README và bảng đóng góp | README chạy bước ghép đã có; còn cần bảng đóng góp chính thức và hướng dẫn chạy toàn ứng dụng/model. |
+| 39 — báo cáo kiến trúc và bước căn chỉnh | README mô tả kỹ thuật; báo cáo PDF cuối cùng chưa được xác nhận. |
+| 45 — đóng gói ZIP cuối | Chưa làm; thực hiện sau khi tích hợp, kiểm thử và hoàn tất báo cáo/slides/demo. |
+
+## Công việc tiếp theo cho TV2
+
+Theo sheet “Công việc”, TV2 phụ trách mã 12–21 và các phần bài nộp liên quan:
+
+1. **Chọn một kiểu hỏng chính** (mã 12), rồi tạo cặp ảnh clean/hỏng tương ứng
+   (mã 13). Bộ dữ liệu hiện có trong [`pictures/input`](pictures/input/README.md).
+2. Cài baseline cổ điển và phương pháp thứ hai (mã 14–15); ghi rõ cách cài,
+   nguồn và cách lấy weights nếu dùng model.
+3. So sánh ảnh hỏng, baseline và phương pháp nhóm trên cùng crop (mã 16);
+   tính PSNR/SSIM và thời gian chạy khi có ảnh sạch (mã 17).
+4. Trên ảnh đã phục hồi, làm depth map → vùng chọn mềm → hiệu ứng có chỉnh
+   cường độ → lưu/hiển thị kết quả (mã 18–21).
+5. Sau đó bổ sung dữ liệu minh họa và phần báo cáo phục hồi/chiều sâu (mã 38,
+   40). Phụ thuộc chính: 13–17 cần thống nhất kiểu hỏng; 19–21 cần đầu ra depth.
+
+## Công việc tiếp theo cho TV3
+
+Theo sheet “Công việc”, TV3 phụ trách giao diện và tìm kiếm:
+
+1. Chốt framework web và hợp đồng đầu vào/đầu ra bốn bước (mã 2); chuẩn bị
+   collection có nguồn rõ ràng (mã 4).
+2. Chọn mô hình ảnh–văn bản và ngôn ngữ truy vấn (mã 22); lập chỉ mục,
+   tìm top-K, lưu/nạp lại index và đánh giá truy vấn (mã 23–26).
+3. Làm giao diện tải 1–3 ảnh/chọn cấu hình (mã 30), hiển thị tiến trình/kết quả
+   từng bước (mã 31), rồi nối slider hiệu ứng và ô tìm kiếm (mã 32).
+4. Triển khai hoặc chuẩn bị bản local/video khi hosting không khả dụng (mã 33,
+   44); hoàn thiện phần báo cáo tìm kiếm/hướng dẫn sử dụng (mã 41).
+
+## Tích hợp và nghiệm thu chung
+
+- TV1 tích hợp bước ghép (mã 27) sau khi TV2/TV3 thống nhất kiểu dữ liệu cho
+  ảnh, mask, metadata, trạng thái và đường dẫn đầu ra.
+- Sau tích hợp, cả nhóm chạy KT01/KT02 (đủ bốn bước), KT03/KT04 nếu phù hợp,
+  rồi chạy toàn bộ tình huống lỗi; ghi kết quả và chụp ảnh vào sheet “Kiểm thử”.
+- TV1 phụ trách kiểm tra nhiều dòng trong sheet “Đối chiếu yêu cầu”, nhưng các
+  dòng 8–10, 12–14, 18, 21, 22 và 27 gồm phục hồi, chiều sâu, search, web,
+  demo/tình huống lỗi và slides. Chỉ đánh dấu đạt sau khi module của thành viên
+  phụ trách đã tích hợp và có bằng chứng kiểm chứng.
+- Hoàn tất báo cáo, slides, video/deploy theo điều kiện nộp; sau đó kiểm tra
+  lại đủ 29 yêu cầu rồi mới đóng gói mã việc 45.
+
+## Cài đặt và chạy bước ghép
+
+Từ PowerShell tại thư mục gốc:
+
+```powershell
+python -m pip install -r pictures\requirements.txt
+python -m pip install pytest
+```
+
+Ghép tất cả ảnh clean S1–S4:
+
+```powershell
+python pictures\stitching.py --all-clean
+```
+
+Kết quả nằm trong `pictures\results\stitching\S1` đến `S4`. Chạy các ca kiểm thử
+được giao cho TV1 và ghi report:
+
+```powershell
+python -m pytest pictures\test_stitching.py -v
+python pictures\validate.py
+```
+
+Report KT05/06/12 nằm ở `pictures\results\tv1_validation\report.json`; mỗi ca
+có thêm summary/diagnostics riêng. Chi tiết cách chạy API và dữ liệu mẫu nằm
+trong [`pictures/README.md`](pictures/README.md) và
+[`pictures/input/README.md`](pictures/input/README.md).

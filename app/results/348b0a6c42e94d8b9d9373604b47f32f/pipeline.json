@@ -1,0 +1,53 @@
+{
+  "session": "348b0a6c42e94d8b9d9373604b47f32f",
+  "stitch": {
+    "status": "accepted",
+    "accepted": true,
+    "message": "Chỉ có một ảnh; bỏ qua căn chỉnh và chuyển ảnh tham chiếu sang bước kế tiếp.",
+    "reference_index": 0,
+    "homographies_source_to_reference": [
+      [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "pairs": []
+  },
+  "stitch_status": "accepted",
+  "stitch_message": "Chỉ có một ảnh; bỏ qua căn chỉnh và chuyển ảnh tham chiếu sang bước kế tiếp.",
+  "images": {
+    "panorama": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/panorama.jpg",
+    "warp_overlay": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/warp_overlay.jpg",
+    "valid_mask": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/valid_mask.png",
+    "restored_baseline": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/restored_baseline.jpg",
+    "restored": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/restored.jpg",
+    "depth_map": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/depth_map.jpg",
+    "foreground_mask": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/foreground_mask.png",
+    "object_edges": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/object_edges.png",
+    "effect": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/effect.jpg",
+    "soft_mask": "/api/result/348b0a6c42e94d8b9d9373604b47f32f/soft_mask.png"
+  },
+  "restoration": {
+    "baseline": "Gaussian blur + median filter",
+    "enhanced": "Fast Non-local Means denoising",
+    "metrics": {}
+  },
+  "depth": {
+    "method": "Offline pseudo-depth fallback",
+    "model_status": "MiDaS/Depth Anything weights are optional and not bundled",
+    "intensity": 0.55
+  }
+}

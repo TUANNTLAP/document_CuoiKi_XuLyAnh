@@ -1,0 +1,85 @@
+{
+  "session": "f598aea7bc374838847202b65291b761",
+  "stitch": {
+    "status": "rejected",
+    "accepted": false,
+    "message": "Không thể ghép tin cậy. Ảnh 2: Vùng chồng lấp quá nhỏ (4.5%; cần ít nhất 10%). Chọn chỉ ảnh tham chiếu để tiếp tục.",
+    "reference_index": 0,
+    "homographies_source_to_reference": [
+      [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      null
+    ],
+    "pairs": [
+      {
+        "source_index": 1,
+        "reference_index": 0,
+        "reference_keypoints": 3478,
+        "source_keypoints": 2133,
+        "matches_before_filtering": 3478,
+        "matches_after_ratio_test": 102,
+        "inliers": 62,
+        "inlier_ratio": 0.6078431372549019,
+        "overlap_ratio": 0.044823668776807685,
+        "accepted": false,
+        "reason": "Vùng chồng lấp quá nhỏ (4.5%; cần ít nhất 10%).",
+        "homography_source_to_reference": [
+          [
+            1.079129247868285,
+            -0.03683598500277765,
+            993.1737820816702
+          ],
+          [
+            0.06607469911661763,
+            1.000511897246172,
+            -18.382502761274104
+          ],
+          [
+            7.835505147420679e-05,
+            -1.6865919567488778e-06,
+            1.0
+          ]
+        ]
+      }
+    ]
+  },
+  "stitch_status": "rejected",
+  "stitch_message": "Không thể ghép tin cậy. Ảnh 2: Vùng chồng lấp quá nhỏ (4.5%; cần ít nhất 10%). Chọn chỉ ảnh tham chiếu để tiếp tục.",
+  "images": {
+    "panorama": "/api/result/f598aea7bc374838847202b65291b761/panorama.jpg",
+    "warp_overlay": "/api/result/f598aea7bc374838847202b65291b761/warp_overlay.jpg",
+    "valid_mask": "/api/result/f598aea7bc374838847202b65291b761/valid_mask.png",
+    "restored_baseline": "/api/result/f598aea7bc374838847202b65291b761/restored_baseline.jpg",
+    "restored": "/api/result/f598aea7bc374838847202b65291b761/restored.jpg",
+    "depth_map": "/api/result/f598aea7bc374838847202b65291b761/depth_map.jpg",
+    "foreground_mask": "/api/result/f598aea7bc374838847202b65291b761/foreground_mask.png",
+    "object_edges": "/api/result/f598aea7bc374838847202b65291b761/object_edges.png",
+    "effect": "/api/result/f598aea7bc374838847202b65291b761/effect.jpg",
+    "soft_mask": "/api/result/f598aea7bc374838847202b65291b761/soft_mask.png"
+  },
+  "restoration": {
+    "baseline": "Gaussian blur + median filter",
+    "enhanced": "Fast Non-local Means denoising",
+    "metrics": {}
+  },
+  "depth": {
+    "method": "Offline pseudo-depth fallback",
+    "model_status": "MiDaS/Depth Anything weights are optional and not bundled",
+    "intensity": 0.28
+  }
+}

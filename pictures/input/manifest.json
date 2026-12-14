@@ -57,7 +57,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 37.43,
+        "angle_deg": 121.38,
         "noise_sigma": 2
       },
       "scene": "S01_nha_tho_toi",
@@ -74,7 +74,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 48.9,
+        "gradient_angle_deg": 189.3,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -132,7 +132,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 38.23,
+        "angle_deg": 127.74,
         "noise_sigma": 2
       },
       "scene": "S01_nha_tho_toi",
@@ -149,7 +149,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 107.7,
+        "gradient_angle_deg": 80.2,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -207,7 +207,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 22.63,
+        "angle_deg": 32.72,
         "noise_sigma": 2
       },
       "scene": "S02_song_thanh_pho",
@@ -224,7 +224,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 82.4,
+        "gradient_angle_deg": 53.7,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -282,7 +282,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 17.18,
+        "angle_deg": 111.08,
         "noise_sigma": 2
       },
       "scene": "S02_song_thanh_pho",
@@ -299,7 +299,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 42.1,
+        "gradient_angle_deg": 351.7,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -357,7 +357,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 60.61,
+        "angle_deg": 155.83,
         "noise_sigma": 2
       },
       "scene": "S02_song_thanh_pho",
@@ -374,7 +374,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 40.6,
+        "gradient_angle_deg": 121.1,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -432,7 +432,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 149.9,
+        "angle_deg": 119.07,
         "noise_sigma": 2
       },
       "scene": "S03_cau_da_co",
@@ -449,7 +449,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 67.5,
+        "gradient_angle_deg": 159.8,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -507,7 +507,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 177.29,
+        "angle_deg": 97.6,
         "noise_sigma": 2
       },
       "scene": "S03_cau_da_co",
@@ -524,7 +524,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 131.7,
+        "gradient_angle_deg": 243.6,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -582,7 +582,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 85.59,
+        "angle_deg": 15.22,
         "noise_sigma": 2
       },
       "scene": "S04_thuyen_buom_ground_truth",
@@ -599,7 +599,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 332.7,
+        "gradient_angle_deg": 305.4,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -657,7 +657,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 103.03,
+        "angle_deg": 27.89,
         "noise_sigma": 2
       },
       "scene": "S04_thuyen_buom_ground_truth",
@@ -674,7 +674,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 227.8,
+        "gradient_angle_deg": 21.2,
         "gamma": 1.2,
         "noise_sigma": 4
       },
@@ -732,7 +732,7 @@
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 24.82,
+        "angle_deg": 0.08,
         "noise_sigma": 2
       },
       "scene": "S04_thuyen_buom_ground_truth",
@@ -749,7 +749,7 @@
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 217.2,
+        "gradient_angle_deg": 14.3,
         "gamma": 1.2,
         "noise_sigma": 4
       },

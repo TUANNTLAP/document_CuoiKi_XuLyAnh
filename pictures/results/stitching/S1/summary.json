@@ -1,0 +1,74 @@
+{
+  "status": "accepted",
+  "accepted": true,
+  "message": "Đã căn chỉnh các ảnh vào hệ tọa độ ảnh tham chiếu và hợp nhất thành công.",
+  "reference_index": 0,
+  "homographies_source_to_reference": [
+    [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    [
+      [
+        0.7470741283605201,
+        0.11348831868760335,
+        127.8016130457836
+      ],
+      [
+        -0.275939518462262,
+        0.8857060711650888,
+        70.31535564858795
+      ],
+      [
+        -0.0003962093079408846,
+        -2.2162091965466183e-05,
+        1.0
+      ]
+    ]
+  ],
+  "pairs": [
+    {
+      "source_index": 1,
+      "reference_index": 0,
+      "reference_keypoints": 3761,
+      "source_keypoints": 4053,
+      "matches_before_filtering": 3761,
+      "matches_after_ratio_test": 1173,
+      "inliers": 997,
+      "inlier_ratio": 0.8499573742540495,
+      "overlap_ratio": 0.6973512098524306,
+      "accepted": true,
+      "reason": null,
+      "homography_source_to_reference": [
+        [
+          0.7470741283605201,
+          0.11348831868760335,
+          127.8016130457836
+        ],
+        [
+          -0.275939518462262,
+          0.8857060711650888,
+          70.31535564858795
+        ],
+        [
+          -0.0003962093079408846,
+          -2.2162091965466183e-05,
+          1.0
+        ]
+      ]
+    }
+  ]
+}

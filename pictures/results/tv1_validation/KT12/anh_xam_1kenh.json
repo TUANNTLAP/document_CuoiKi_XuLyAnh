@@ -1,0 +1,8 @@
+{
+  "input": "E:\\HCMUS\\ChuyenNganh\\Nhung\\ThucHanhXLA\\Final_Project\\document_CuoiKi_XuLyAnh\\pictures\\input\\error_cases\\E08_anh_xam\\anh_xam_1kenh.png",
+  "passed": true,
+  "actual_status": "rejected",
+  "error_code": "color_image_required",
+  "message": "Ảnh 1 phải là ảnh màu 3 kênh BGR; ảnh xám/ảnh có alpha không được hỗ trợ.",
+  "next_step": "Chọn một ảnh màu hợp lệ rồi chạy lại."
+}

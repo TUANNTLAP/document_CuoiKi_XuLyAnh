@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intelligent Media Restoration Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">NHẬP MÔN XỬ LÝ ẢNH &amp; VIDEO</p>
+      <h1>Intelligent Media Restoration Studio</h1>
+    </div>
+    <div class="status" id="appStatus">Đang kiểm tra...</div>
+  </header>
+
+  <main>
+    <section class="panel upload-panel">
+      <div class="section-heading">
+        <div><span class="step-number">01</span><h2>Căn chỉnh &amp; hợp nhất</h2></div>
+        <span class="badge" id="stitchBadge">Chưa chạy</span>
+      </div>
+      <div class="upload-grid">
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="images" accept="image/png,image/jpeg" multiple>
+          <strong>Chọn 1–3 ảnh màu</strong>
+          <span>S1–S4, JPG hoặc PNG</span>
+        </label>
+        <div class="controls">
+          <label>Ảnh tham chiếu
+            <select id="reference">
+              <option value="1">Ảnh 1</option>
+              <option value="2">Ảnh 2</option>
+              <option value="3">Ảnh 3</option>
+            </select>
+          </label>
+          <label class="clean-label">Ảnh sạch tùy chọn (đo PSNR/SSIM)
+            <input type="file" id="clean" accept="image/png,image/jpeg">
+          </label>
+          <button class="primary" id="runPipeline">Chạy toàn bộ 4 bước</button>
+        </div>
+      </div>
+      <p class="message" id="pipelineMessage"></p>
+      <div class="image-grid" id="stitchImages"></div>
+    </section>
+
+    <section class="pipeline-grid">
+      <article class="panel">
+        <div class="section-heading">
+          <div><span class="step-number">02</span><h2>Phục hồi ảnh</h2></div>
+        </div>
+        <div class="compare-grid" id="restorationImages"></div>
+        <pre class="metrics" id="metrics">Chạy pipeline để xem PSNR/SSIM.</pre>
+      </article>
+
+      <article class="panel">
+        <div class="section-heading">
+          <div><span class="step-number">03</span><h2>Xử lý chiều sâu</h2></div>
+        </div>
+        <label class="slider-label">Cường độ làm mờ hậu cảnh
+          <input type="range" id="intensity" min="0" max="100" value="55">
+          <b id="intensityValue">55%</b>
+        </label>
+        <div class="compare-grid" id="depthImages"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><span class="step-number">04</span><h2>Tìm ảnh bằng câu mô tả</h2></div>
+        <span class="badge">EN / VI</span>
+      </div>
+      <div class="search-row">
+        <input id="query" type="text" placeholder="Ví dụ: a butterfly on a flower hoặc con bướm đậu trên hoa">
+        <button class="primary" id="searchButton">Tìm kiếm</button>
+      </div>
+      <p class="message" id="searchMessage"></p>
+      <div class="search-results" id="searchResults"></div>
+    </section>
+
+    <section class="panel export-panel">
+      <div>
+        <h2>Xuất kết quả phiên</h2>
+        <p>Lưu panorama, ảnh phục hồi, depth map, hiệu ứng và metadata JSON.</p>
+      </div>
+      <a class="secondary" id="exportLink" href="#" aria-disabled="true">Chờ phiên chạy</a>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

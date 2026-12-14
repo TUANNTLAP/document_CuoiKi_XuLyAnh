@@ -1,0 +1,58 @@
+{
+  "status": "rejected",
+  "accepted": false,
+  "message": "Không thể ghép tin cậy. Ảnh 2: Quá ít điểm inlier (5/26, 19.2%). Chọn chỉ ảnh tham chiếu để tiếp tục.",
+  "reference_index": 0,
+  "homographies_source_to_reference": [
+    [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    null
+  ],
+  "pairs": [
+    {
+      "source_index": 1,
+      "reference_index": 0,
+      "reference_keypoints": 3761,
+      "source_keypoints": 5000,
+      "matches_before_filtering": 3761,
+      "matches_after_ratio_test": 26,
+      "inliers": 5,
+      "inlier_ratio": 0.19230769230769232,
+      "overlap_ratio": null,
+      "accepted": false,
+      "reason": "Quá ít điểm inlier (5/26, 19.2%).",
+      "homography_source_to_reference": [
+        [
+          -0.19877130368531032,
+          -0.940921703546429,
+          478.4451895946425
+        ],
+        [
+          -0.2881138683033937,
+          -0.8969526465580556,
+          536.3281445720288
+        ],
+        [
+          -0.0005047645658360704,
+          -0.0016883702682092515,
+          1.0
+        ]
+      ]
+    }
+  ]
+}

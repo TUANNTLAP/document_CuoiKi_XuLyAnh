@@ -1,0 +1,26 @@
+{
+  "status": "accepted",
+  "accepted": true,
+  "message": "Chỉ có một ảnh; bỏ qua căn chỉnh và chuyển ảnh tham chiếu sang bước kế tiếp.",
+  "reference_index": 0,
+  "homographies_source_to_reference": [
+    [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  ],
+  "pairs": []
+}
