@@ -29,7 +29,8 @@ OUT = os.path.join(ROOT, "input")
 CACHE = os.path.join(tempfile.gettempdir(), "final_project_raw_images")
 MAX_SIDE = 1024
 SEED = 2026
-JPEG_Q_SAVE = 95  # chất lượng lưu cho ảnh sạch và các ảnh hỏng (trừ kiểu "jpeg")
+JPEG_Q_SAVE = 95
+MIN_COLOR_FRACTION = 0.15  # ảnh có < 15% pixel mang màu coi là ảnh xám → loại (chỉ dùng ảnh màu)  # chất lượng lưu cho ảnh sạch và các ảnh hỏng (trừ kiểu "jpeg")
 
 SRC = {
     "opencv_extra": ("https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/",
@@ -66,10 +67,22 @@ def download(src, name):
     return path
 
 
-def load(src, name, max_side=MAX_SIDE):
+def color_fraction(img):
+    """Tỉ lệ pixel có độ bão hoà màu đáng kể (chroma Lab > 8)."""
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    return float((np.hypot(lab[..., 1] - 128, lab[..., 2] - 128) > 8).mean())
+
+
+def is_color(img):
+    return img.ndim == 3 and color_fraction(img) >= MIN_COLOR_FRACTION
+
+
+def load(src, name, max_side=MAX_SIDE, require_color=True):
     img = cv2.imread(download(src, name), cv2.IMREAD_COLOR)
     if img is None:
         sys.exit(f"Không đọc được {name} từ {src}")
+    if require_color and not is_color(img):
+        raise ValueError(f"{name} là ảnh xám/gần như xám (color_fraction={color_fraction(img):.3f}) – bộ ảnh chỉ dùng ảnh màu")
     h, w = img.shape[:2]
     s = max_side / max(h, w)
     if s < 1:
@@ -187,22 +200,16 @@ def main():
 
     # 1) Bộ ảnh thật cùng cảnh
     real_sets = [
-        ("S01_nha_tho_toi", "opencv_extra", ["a1.png", "a2.png", "a3.png"],
-         "Nội thất nhà thờ, ánh sáng yếu, 3 ảnh xoay ngang", "dark cathedral interior with gothic arches",
+        ("S01_nha_tho_toi", "opencv_extra", ["a2.png", "a3.png"],
+         "Nội thất nhà thờ, ánh sáng yếu, 2 ảnh xoay ngang", "dark cathedral interior with gothic arches",
          "bên trong nhà thờ tối với mái vòm gothic"),
         ("S02_song_thanh_pho", "opencv_extra", ["boat3.jpg", "boat4.jpg", "boat5.jpg"],
          "Bờ sông với dãy cung điện dài, mặt nước phản chiếu có băng trôi, 3 ảnh lia ngang",
          "long palace buildings along a river embankment reflected in the water",
          "dãy cung điện dài bên bờ sông phản chiếu trên mặt nước"),
-        ("S03_nui_tuyet", "opencv_extra", ["b1.png", "b2.png"],
-         "Núi tuyết; 2 ảnh khác màu (1 ảnh gần như đen trắng) và khác phơi sáng", "snowy mountain peaks under a blue sky",
-         "dãy núi tuyết dưới bầu trời xanh"),
-        ("S04_cau_da_co", "opencv_extra", ["s1.jpg", "s2.jpg"],
+        ("S03_cau_da_co", "opencv_extra", ["s1.jpg", "s2.jpg"],
          "Cầu đá cổ nhiều vòm, 2 ảnh", "ancient stone aqueduct bridge with arches over a river",
          "cây cầu đá cổ nhiều vòm bắc qua sông"),
-        ("S05_ban_do", "opencv_extra", ["budapest1.jpg", "budapest2.jpg", "budapest3.jpg"],
-         "Bản đồ giấy chụp từng phần, ít màu, nhiều chi tiết lặp", "black and white street map of a city",
-         "bản đồ đường phố đen trắng"),
     ]
     for sid, src, names, desc, cap_en, cap_vi in real_sets:
         # view1 = ảnh tham chiếu ở giữa để mọi ảnh còn lại đều chồng lấp với nó
@@ -215,10 +222,10 @@ def main():
                             "caption_en": cap_en, "caption_vi": cap_vi})
 
     # 2) Bộ tổng hợp có homography chuẩn (ground truth cho bước căn chỉnh)
-    sid = "S06_thuyen_buom_ground_truth"
+    sid = "S04_thuyen_buom_ground_truth"
     big = load("opencv_extra", "boat1.jpg", max_side=2400)  # 2400 x 1600
     rng = rng_for(sid)
-    views, Ts, quads = synth_views(big, [(1250, 800), (700, 830), (1800, 790)], rots=[0, -4, 3], jitter=25, rng=rng)
+    views, Ts, quads = synth_views(big, [(1250, 800), (700, 830), (1760, 790)], rots=[0, -4, 3], jitter=25, rng=rng)
     gt = {"note": "H_i_to_1 ánh xạ toạ độ pixel (x, y, 1) của view i sang view1. "
                   "quad_in_source: 4 góc (TL, TR, BR, BL) của khung nhìn trên ảnh nguồn boat1.jpg đã thu về 2400 px.",
           "source": SRC["opencv_extra"][0] + "boat1.jpg", "views": {}}
@@ -246,7 +253,7 @@ def main():
 
     # 4) Tình huống lỗi
     e = "error_cases"
-    save(load("opencv_extra", "a1.png"), f"{e}/E01_khac_canh/img1.jpg", case="E01", source="opencv_extra")
+    save(load("opencv_extra", "a2.png"), f"{e}/E01_khac_canh/img1.jpg", case="E01", source="opencv_extra")
     save(load("opencv_extra", "s1.jpg"), f"{e}/E01_khac_canh/img2.jpg", case="E01", source="opencv_extra")
     lv, lT, _ = synth_views(big, [(640, 800), (1720, 800)], rots=[0, 2])
     ov = overlap_ratio(lT[0], lT[1], (1024, 683))
@@ -270,38 +277,42 @@ def main():
     manifest["files"].append({"path": f"{e}/E05_anh_bi_hong/anh_bi_cat_cut.jpg", "case": "E05"})
     tiny = cv2.resize(load("opencv_samples", "orange.jpg"), (24, 24), interpolation=cv2.INTER_AREA)
     save(tiny, f"{e}/E06_anh_qua_nho/tiny_24x24.png", case="E06", source="opencv_samples")
+    gray = cv2.cvtColor(load("opencv_extra", "a1.png", require_color=False), cv2.COLOR_BGR2GRAY)
+    save(gray, f"{e}/E08_anh_xam/anh_xam_1kenh.png", case="E08", source="opencv_extra")
+    save(cv2.cvtColor(load("opencv_extra", "s1.jpg"), cv2.COLOR_BGR2GRAY), f"{e}/E08_anh_xam/anh_xam_jpeg.jpg",
+         case="E08", source="opencv_extra")
     a = load("opencv_extra", "boat3.jpg")
     save(a, f"{e}/E07_hai_anh_giong_het/img1.jpg", case="E07", source="opencv_extra")
     save(a, f"{e}/E07_hai_anh_giong_het/img2.jpg", case="E07", source="opencv_extra")
 
-    # 5) Bộ sưu tập cho bước tìm kiếm (ảnh gây nhiễu – các cảnh S01–S06 sẽ được thêm sau khi chạy pipeline)
+    # 5) Bộ sưu tập cho bước tìm kiếm (ảnh gây nhiễu – các cảnh S01–S04 sẽ được thêm sau khi chạy pipeline)
     coll = [
         ("c01_fruits", "opencv_samples", "fruits.jpg", "a pile of colorful fruits", "đống trái cây nhiều màu"),
         ("c02_baboon", "opencv_samples", "baboon.jpg", "close-up face of a baboon with a colorful nose", "cận cảnh mặt khỉ đầu chó mũi sặc sỡ"),
         ("c03_building", "opencv_samples", "building.jpg", "facade of a tall building with many windows", "mặt tiền toà nhà cao nhiều cửa sổ"),
-        ("c04_home", "opencv_samples", "home.jpg", "living room interior with furniture", "nội thất phòng khách có bàn ghế"),
+        ("c04_palace", "opencv_samples", "home.jpg", "ornate yellow palace with towers under a blue sky", "cung điện màu vàng có tháp dưới bầu trời xanh"),
         ("c05_orange", "opencv_samples", "orange.jpg", "a single orange fruit", "một quả cam"),
         ("c06_apple", "opencv_samples", "apple.jpg", "a single red apple", "một quả táo đỏ"),
         ("c07_butterfly", "opencv_samples", "butterfly.jpg", "a butterfly on a flower", "con bướm đậu trên hoa"),
         ("c08_candies", "opencv_samples", "smarties.png", "colorful round candies on a table", "kẹo tròn nhiều màu trên bàn"),
-        ("c09_chessboard", "opencv_samples", "board.jpg", "a chessboard calibration pattern", "bàn cờ vua đen trắng"),
+        ("c09_circuit_board", "opencv_samples", "board.jpg", "close-up of a green electronic circuit board", "cận cảnh bảng mạch điện tử màu xanh"),
         ("c10_graffiti", "opencv_samples", "graf1.png", "graffiti painted on a wall", "tranh vẽ graffiti trên tường"),
-        ("c11_aerial", "opencv_samples", "aero1.jpg", "aerial view of fields and roads", "ảnh chụp từ trên cao cánh đồng và đường"),
+        ("c11_aloe", "opencv_samples", "aloeL.jpg", "an aloe plant in a terracotta pot", "cây lô hội trong chậu đất nung"),
         ("c12_toy_whale", "opencv_samples", "rubberwhale1.png", "toys and a rubber whale on a table", "đồ chơi và cá voi cao su trên bàn"),
-        ("c13_basketball", "opencv_samples", "basketball1.png", "basketball game in an indoor court", "trận bóng rổ trong nhà thi đấu"),
-        ("c14_box_scene", "opencv_samples", "box_in_scene.png", "boxes and objects on a cluttered desk", "hộp và đồ vật trên bàn bừa bộn"),
-        ("c15_fish", "opencv_samples", "HappyFish.jpg", "a fish swimming in water", "con cá bơi trong nước"),
+        ("c13_dog", "opencv_samples", "chicky_512.png", "a small fluffy dog with its tongue out", "chú chó nhỏ lông xù thè lưỡi"),
+        ("c14_street", "opencv_samples", "leuvenA.jpg", "cobblestone street with old brick houses", "con phố lát đá với những ngôi nhà gạch cổ"),
+        ("c15_cartoon_fish", "opencv_samples", "HappyFish.jpg", "cartoon drawing of a colorful fish", "hình vẽ hoạt hình con cá nhiều màu"),
         ("c16_coffee", "skimage", "coffee.png", "a cup of coffee on a saucer", "tách cà phê trên đĩa"),
-        ("c17_cat", "skimage", "chelsea.png", "an orange tabby cat", "con mèo mướp màu cam"),
+        ("c17_cat", "skimage", "chelsea.png", "a tabby cat looking at the camera", "con mèo mướp nhìn vào máy ảnh"),
         ("c18_rocket", "skimage", "rocket.jpg", "a rocket on the launch pad", "tên lửa trên bệ phóng"),
         ("c19_motorcycle", "skimage", "motorcycle_left.png", "a motorcycle parked indoors", "chiếc xe máy đậu trong nhà"),
-        ("c20_galaxies", "skimage", "hubble_deep_field.jpg", "deep space with many galaxies", "không gian sâu với nhiều thiên hà"),
+        ("c20_squirrel", "opencv_samples", "squirrel_cls.jpg", "a red squirrel eating on a tree branch", "con sóc đỏ đang ăn trên cành cây"),
     ]
     cap_rows = []
     for cid, src, fn, en, vi in coll:
         try:
             img = load(src, fn)
-        except Exception as ex:  # một ảnh lỗi tải không làm hỏng cả bộ
+        except Exception as ex:  # ảnh lỗi tải hoặc ảnh xám bị bỏ qua, không làm hỏng cả bộ
             print("Bỏ qua", fn, ex)
             continue
         save(img, f"collection/{cid}.jpg", type="collection", source=src, original=SRC[src][0] + fn)
@@ -320,13 +331,20 @@ def main():
           ["Q_c16_vi", "một tách cà phê", "vi", "c16_coffee.jpg", "Ảnh trong bộ sưu tập"],
           ["Q_ERR_empty", "", "-", "", "Lỗi: truy vấn trống → ứng dụng phải báo lỗi"],
           ["Q_ERR_space", "   ", "-", "", "Lỗi: chỉ có khoảng trắng → coi như trống"],
-          ["Q_lang_ja", "雪山", "ja", "S03_nui_tuyet", "Ngôn ngữ có thể không được hỗ trợ → ghi nhận vào hạn chế"],
+          ["Q_lang_ja", "古い石の橋", "ja", "S03_cau_da_co", "Ngôn ngữ có thể không được hỗ trợ → ghi nhận vào hạn chế"],
           ["Q_none", "an underwater coral reef with sharks", "en", "", "Không có cảnh phù hợp → điểm tương đồng đều thấp"]]
     with open(os.path.join(OUT, "queries.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["id", "query", "language", "expected", "note"])
         w.writerows(q)
 
+    # Kiểm tra: mọi ảnh trong scenes/, single/, collection/ đều là ảnh màu
+    for fe in manifest["files"]:
+        if fe["path"].startswith(("scenes/", "single/", "collection/")) and fe.get("degradation", "clean") == "clean":
+            im = cv2.imread(os.path.join(OUT, fe["path"]))
+            fe["color_fraction"] = round(color_fraction(im), 3)
+            assert is_color(im), f"{fe['path']} không phải ảnh màu"
+    manifest["color_rule"] = f"Chỉ dùng ảnh màu: ảnh sạch phải có ≥ {MIN_COLOR_FRACTION:.0%} pixel có chroma Lab > 8 (trừ error_cases/E08)"
     manifest["scenes"] = scenes_info
     with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
@@ -363,6 +381,10 @@ input/
 
 **view1 luôn là ảnh tham chiếu** (ảnh ở giữa với bộ 3 ảnh), view2/view3 đều chồng lấp với view1.
 
+**Chỉ dùng ảnh màu (3 kênh).** Ảnh nguồn xám hoặc gần như xám (dưới {min_color:.0%} số pixel có màu) bị loại khỏi
+`scenes/`, `single/`, `collection/`; script tự kiểm tra điều này mỗi lần chạy. Ảnh xám chỉ còn ở `error_cases/E08_anh_xam/`
+để thử thông báo lỗi.
+
 ## Các cảnh
 
 | Cảnh | Số ảnh | Loại | Mô tả |
@@ -370,7 +392,7 @@ input/
 {scene_rows}
 
 Đã thử nhanh SIFT + ratio test 0.75 + RANSAC: mọi cặp view_i → view1 đều ghép được ở cả 5 phiên bản
-(nhòe là khó nhất, số inlier giảm mạnh). S06 có homography chuẩn trong `homography_ground_truth.json`
+(nhòe là khó nhất, số inlier giảm mạnh). S04 có homography chuẩn trong `homography_ground_truth.json`
 để đo sai số căn chỉnh (pixel) của nhóm.
 
 ## Kiểu hỏng ảnh (nhóm chọn **một** kiểu chính cho bước 2)
@@ -386,20 +408,21 @@ theo cùng cách → có ảnh ghép sạch tương ứng để tính ảnh sai 
 
 | Thư mục | Mục đích | Ứng dụng nên |
 |---|---|---|
-| E01_khac_canh | 2 ảnh khác cảnh (nhà thờ + cầu đá) | rejected, lý do ít inlier; đề nghị chỉ xử lý ảnh tham chiếu |
+| E01_khac_canh | 2 ảnh màu khác cảnh (nhà thờ + cầu đá) | rejected, lý do ít inlier; đề nghị chỉ xử lý ảnh tham chiếu |
 | E02_chong_lap_it | 2 khung nhìn cùng cảnh, chồng lấp chỉ ~{e02:.0%} | rejected hoặc cảnh báo vì vùng chồng lấp quá nhỏ (số inlier có thể vẫn đủ → cần thêm tiêu chí diện tích chồng lấp) |
 | E03_qua_3_anh | 4 ảnh | báo lỗi: chỉ nhận 1–3 ảnh |
 | E04_file_khong_phai_anh | file văn bản đổi đuôi .jpg, file .txt | báo lỗi định dạng |
 | E05_anh_bi_hong | JPEG bị cắt cụt | báo lỗi không đọc được ảnh |
 | E06_anh_qua_nho | ảnh 24×24 | báo ảnh quá nhỏ / không đủ đặc trưng |
 | E07_hai_anh_giong_het | 2 ảnh trùng nhau | accepted (biến đổi đơn vị) hoặc cảnh báo ảnh trùng |
+| E08_anh_xam | ảnh xám 1 kênh (PNG) và ảnh xám lưu JPEG 3 kênh | báo lỗi: ứng dụng chỉ nhận ảnh màu |
 
 Truy vấn trống / chỉ khoảng trắng / ngôn ngữ không hỗ trợ: xem các dòng `Q_ERR_*`, `Q_lang_*` trong `queries.csv`.
 
 ## Bộ sưu tập (`collection/`)
 
 {n_coll} ảnh đủ loại chủ đề làm ảnh gây nhiễu; mô tả tiếng Anh/Việt trong `captions.csv`.
-Khi chạy pipeline, thêm ảnh đã phục hồi (và ảnh hiệu ứng) của các cảnh S01–S06 vào bộ sưu tập rồi thử các câu trong `queries.csv`:
+Khi chạy pipeline, thêm ảnh đã phục hồi (và ảnh hiệu ứng) của các cảnh S01–S04 vào bộ sưu tập rồi thử các câu trong `queries.csv`:
 cảnh mong đợi nên nằm trong top-K.
 
 ## Nguồn ảnh
@@ -419,7 +442,7 @@ def write_readme(scenes_info, n_coll, e02):
     scene_rows = "\n".join(f"| {s['id']} | {s['views']} | {s['type']} | {s['description']} |" for s in scenes_info)
     deg_rows = "\n".join(f"| {k} | {v} |" for k, v in DEGRADATIONS.items())
     src_rows = "\n".join(f"- **{v[1]}** – {v[0]}" for v in SRC.values())
-    txt = README_TEMPLATE.format(seed=SEED, max_side=MAX_SIDE, scene_rows=scene_rows, deg_rows=deg_rows,
+    txt = README_TEMPLATE.format(min_color=MIN_COLOR_FRACTION, seed=SEED, max_side=MAX_SIDE, scene_rows=scene_rows, deg_rows=deg_rows,
                                  src_rows=src_rows, n_coll=n_coll, e02=e02)
     with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8") as f:
         f.write(txt)

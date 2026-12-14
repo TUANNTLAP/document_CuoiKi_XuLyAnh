@@ -32,7 +32,8 @@
       "view": 1,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a2.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a2.png",
+      "color_fraction": 0.369
     },
     {
       "path": "scenes/S01_nha_tho_toi/noise/view1.jpg",
@@ -106,7 +107,8 @@
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a1.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png",
+      "color_fraction": 0.376
     },
     {
       "path": "scenes/S01_nha_tho_toi/noise/view2.jpg",
@@ -120,7 +122,7 @@
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a1.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
     },
     {
       "path": "scenes/S01_nha_tho_toi/blur/view2.jpg",
@@ -137,7 +139,7 @@
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a1.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
     },
     {
       "path": "scenes/S01_nha_tho_toi/uneven_light/view2.jpg",
@@ -155,7 +157,7 @@
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a1.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
     },
     {
       "path": "scenes/S01_nha_tho_toi/jpeg/view2.jpg",
@@ -169,80 +171,6 @@
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a1.png"
-    },
-    {
-      "path": "scenes/S01_nha_tho_toi/clean/view3.jpg",
-      "width": 600,
-      "height": 768,
-      "degradation": "clean",
-      "scene": "S01_nha_tho_toi",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
-    },
-    {
-      "path": "scenes/S01_nha_tho_toi/noise/view3.jpg",
-      "width": 600,
-      "height": 768,
-      "degradation": "noise",
-      "params": {
-        "sigma": 25
-      },
-      "scene": "S01_nha_tho_toi",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
-    },
-    {
-      "path": "scenes/S01_nha_tho_toi/blur/view3.jpg",
-      "width": 600,
-      "height": 768,
-      "degradation": "blur",
-      "params": {
-        "kernel": "motion",
-        "length": 15,
-        "angle_deg": 100.54,
-        "noise_sigma": 2
-      },
-      "scene": "S01_nha_tho_toi",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
-    },
-    {
-      "path": "scenes/S01_nha_tho_toi/uneven_light/view3.jpg",
-      "width": 600,
-      "height": 768,
-      "degradation": "uneven_light",
-      "params": {
-        "light_min": 0.08,
-        "light_max": 1.0,
-        "gradient_angle_deg": 186.7,
-        "gamma": 1.2,
-        "noise_sigma": 4
-      },
-      "scene": "S01_nha_tho_toi",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
-    },
-    {
-      "path": "scenes/S01_nha_tho_toi/jpeg/view3.jpg",
-      "width": 600,
-      "height": 768,
-      "degradation": "jpeg",
-      "params": {
-        "quality": 10
-      },
-      "scene": "S01_nha_tho_toi",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/a3.png"
     },
     {
@@ -254,7 +182,8 @@
       "view": 1,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat4.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat4.jpg",
+      "color_fraction": 0.481
     },
     {
       "path": "scenes/S02_song_thanh_pho/noise/view1.jpg",
@@ -328,7 +257,8 @@
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat3.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat3.jpg",
+      "color_fraction": 0.468
     },
     {
       "path": "scenes/S02_song_thanh_pho/noise/view2.jpg",
@@ -402,7 +332,8 @@
       "view": 3,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat5.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat5.jpg",
+      "color_fraction": 0.447
     },
     {
       "path": "scenes/S02_song_thanh_pho/noise/view3.jpg",
@@ -468,740 +399,375 @@
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat5.jpg"
     },
     {
-      "path": "scenes/S03_nui_tuyet/clean/view1.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "clean",
-      "scene": "S03_nui_tuyet",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b1.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/noise/view1.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "noise",
-      "params": {
-        "sigma": 25
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b1.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/blur/view1.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "blur",
-      "params": {
-        "kernel": "motion",
-        "length": 15,
-        "angle_deg": 124.83,
-        "noise_sigma": 2
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b1.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/uneven_light/view1.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "uneven_light",
-      "params": {
-        "light_min": 0.08,
-        "light_max": 1.0,
-        "gradient_angle_deg": 189.3,
-        "gamma": 1.2,
-        "noise_sigma": 4
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b1.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/jpeg/view1.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "jpeg",
-      "params": {
-        "quality": 10
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b1.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/clean/view2.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "clean",
-      "scene": "S03_nui_tuyet",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b2.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/noise/view2.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "noise",
-      "params": {
-        "sigma": 25
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b2.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/blur/view2.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "blur",
-      "params": {
-        "kernel": "motion",
-        "length": 15,
-        "angle_deg": 112.08,
-        "noise_sigma": 2
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b2.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/uneven_light/view2.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "uneven_light",
-      "params": {
-        "light_min": 0.08,
-        "light_max": 1.0,
-        "gradient_angle_deg": 130.5,
-        "gamma": 1.2,
-        "noise_sigma": 4
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b2.png"
-    },
-    {
-      "path": "scenes/S03_nui_tuyet/jpeg/view2.jpg",
-      "width": 800,
-      "height": 566,
-      "degradation": "jpeg",
-      "params": {
-        "quality": 10
-      },
-      "scene": "S03_nui_tuyet",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/b2.png"
-    },
-    {
-      "path": "scenes/S04_cau_da_co/clean/view1.jpg",
+      "path": "scenes/S03_cau_da_co/clean/view1.jpg",
       "width": 1024,
       "height": 575,
       "degradation": "clean",
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 1,
       "type": "real",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s1.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s1.jpg",
+      "color_fraction": 0.588
     },
     {
-      "path": "scenes/S04_cau_da_co/noise/view1.jpg",
+      "path": "scenes/S03_cau_da_co/noise/view1.jpg",
       "width": 1024,
       "height": 575,
       "degradation": "noise",
       "params": {
         "sigma": 25
       },
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 1,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s1.jpg"
     },
     {
-      "path": "scenes/S04_cau_da_co/blur/view1.jpg",
+      "path": "scenes/S03_cau_da_co/blur/view1.jpg",
       "width": 1024,
       "height": 575,
       "degradation": "blur",
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 90.46,
+        "angle_deg": 149.9,
         "noise_sigma": 2
       },
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 1,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s1.jpg"
     },
     {
-      "path": "scenes/S04_cau_da_co/uneven_light/view1.jpg",
+      "path": "scenes/S03_cau_da_co/uneven_light/view1.jpg",
       "width": 1024,
       "height": 575,
       "degradation": "uneven_light",
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 0.8,
+        "gradient_angle_deg": 67.5,
         "gamma": 1.2,
         "noise_sigma": 4
       },
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 1,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s1.jpg"
     },
     {
-      "path": "scenes/S04_cau_da_co/jpeg/view1.jpg",
+      "path": "scenes/S03_cau_da_co/jpeg/view1.jpg",
       "width": 1024,
       "height": 575,
       "degradation": "jpeg",
       "params": {
         "quality": 10
       },
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 1,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s1.jpg"
     },
     {
-      "path": "scenes/S04_cau_da_co/clean/view2.jpg",
+      "path": "scenes/S03_cau_da_co/clean/view2.jpg",
       "width": 1024,
       "height": 518,
       "degradation": "clean",
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
+      "view": 2,
+      "type": "real",
+      "source": "opencv_extra",
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s2.jpg",
+      "color_fraction": 0.75
+    },
+    {
+      "path": "scenes/S03_cau_da_co/noise/view2.jpg",
+      "width": 1024,
+      "height": 518,
+      "degradation": "noise",
+      "params": {
+        "sigma": 25
+      },
+      "scene": "S03_cau_da_co",
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s2.jpg"
     },
     {
-      "path": "scenes/S04_cau_da_co/noise/view2.jpg",
-      "width": 1024,
-      "height": 518,
-      "degradation": "noise",
-      "params": {
-        "sigma": 25
-      },
-      "scene": "S04_cau_da_co",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s2.jpg"
-    },
-    {
-      "path": "scenes/S04_cau_da_co/blur/view2.jpg",
+      "path": "scenes/S03_cau_da_co/blur/view2.jpg",
       "width": 1024,
       "height": 518,
       "degradation": "blur",
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 153.25,
+        "angle_deg": 177.29,
         "noise_sigma": 2
       },
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s2.jpg"
     },
     {
-      "path": "scenes/S04_cau_da_co/uneven_light/view2.jpg",
+      "path": "scenes/S03_cau_da_co/uneven_light/view2.jpg",
       "width": 1024,
       "height": 518,
       "degradation": "uneven_light",
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 21.0,
+        "gradient_angle_deg": 131.7,
         "gamma": 1.2,
         "noise_sigma": 4
       },
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s2.jpg"
     },
     {
-      "path": "scenes/S04_cau_da_co/jpeg/view2.jpg",
+      "path": "scenes/S03_cau_da_co/jpeg/view2.jpg",
       "width": 1024,
       "height": 518,
       "degradation": "jpeg",
       "params": {
         "quality": 10
       },
-      "scene": "S04_cau_da_co",
+      "scene": "S03_cau_da_co",
       "view": 2,
       "type": "real",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/s2.jpg"
     },
     {
-      "path": "scenes/S05_ban_do/clean/view1.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "clean",
-      "scene": "S05_ban_do",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest2.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/noise/view1.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "noise",
-      "params": {
-        "sigma": 25
-      },
-      "scene": "S05_ban_do",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest2.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/blur/view1.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "blur",
-      "params": {
-        "kernel": "motion",
-        "length": 15,
-        "angle_deg": 59.3,
-        "noise_sigma": 2
-      },
-      "scene": "S05_ban_do",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest2.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/uneven_light/view1.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "uneven_light",
-      "params": {
-        "light_min": 0.08,
-        "light_max": 1.0,
-        "gradient_angle_deg": 182.6,
-        "gamma": 1.2,
-        "noise_sigma": 4
-      },
-      "scene": "S05_ban_do",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest2.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/jpeg/view1.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "jpeg",
-      "params": {
-        "quality": 10
-      },
-      "scene": "S05_ban_do",
-      "view": 1,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest2.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/clean/view2.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "clean",
-      "scene": "S05_ban_do",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest1.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/noise/view2.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "noise",
-      "params": {
-        "sigma": 25
-      },
-      "scene": "S05_ban_do",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest1.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/blur/view2.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "blur",
-      "params": {
-        "kernel": "motion",
-        "length": 15,
-        "angle_deg": 142.0,
-        "noise_sigma": 2
-      },
-      "scene": "S05_ban_do",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest1.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/uneven_light/view2.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "uneven_light",
-      "params": {
-        "light_min": 0.08,
-        "light_max": 1.0,
-        "gradient_angle_deg": 253.6,
-        "gamma": 1.2,
-        "noise_sigma": 4
-      },
-      "scene": "S05_ban_do",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest1.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/jpeg/view2.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "jpeg",
-      "params": {
-        "quality": 10
-      },
-      "scene": "S05_ban_do",
-      "view": 2,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest1.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/clean/view3.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "clean",
-      "scene": "S05_ban_do",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest3.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/noise/view3.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "noise",
-      "params": {
-        "sigma": 25
-      },
-      "scene": "S05_ban_do",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest3.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/blur/view3.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "blur",
-      "params": {
-        "kernel": "motion",
-        "length": 15,
-        "angle_deg": 91.32,
-        "noise_sigma": 2
-      },
-      "scene": "S05_ban_do",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest3.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/uneven_light/view3.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "uneven_light",
-      "params": {
-        "light_min": 0.08,
-        "light_max": 1.0,
-        "gradient_angle_deg": 105.3,
-        "gamma": 1.2,
-        "noise_sigma": 4
-      },
-      "scene": "S05_ban_do",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest3.jpg"
-    },
-    {
-      "path": "scenes/S05_ban_do/jpeg/view3.jpg",
-      "width": 1024,
-      "height": 723,
-      "degradation": "jpeg",
-      "params": {
-        "quality": 10
-      },
-      "scene": "S05_ban_do",
-      "view": 3,
-      "type": "real",
-      "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/budapest3.jpg"
-    },
-    {
-      "path": "scenes/S06_thuyen_buom_ground_truth/clean/view1.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/clean/view1.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "clean",
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 1,
       "type": "synthetic",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg",
+      "color_fraction": 0.339
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/noise/view1.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/noise/view1.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "noise",
       "params": {
         "sigma": 25
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 1,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/blur/view1.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/blur/view1.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "blur",
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 46.45,
+        "angle_deg": 85.59,
         "noise_sigma": 2
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 1,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/uneven_light/view1.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/uneven_light/view1.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "uneven_light",
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 149.3,
+        "gradient_angle_deg": 332.7,
         "gamma": 1.2,
         "noise_sigma": 4
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 1,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/jpeg/view1.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/jpeg/view1.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "jpeg",
       "params": {
         "quality": 10
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 1,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/clean/view2.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/clean/view2.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "clean",
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 2,
       "type": "synthetic",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg",
+      "color_fraction": 0.366
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/noise/view2.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/noise/view2.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "noise",
       "params": {
         "sigma": 25
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 2,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/blur/view2.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/blur/view2.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "blur",
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 35.02,
+        "angle_deg": 103.03,
         "noise_sigma": 2
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 2,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/uneven_light/view2.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/uneven_light/view2.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "uneven_light",
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 183.7,
+        "gradient_angle_deg": 227.8,
         "gamma": 1.2,
         "noise_sigma": 4
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 2,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/jpeg/view2.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/jpeg/view2.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "jpeg",
       "params": {
         "quality": 10
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 2,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/clean/view3.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/clean/view3.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "clean",
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 3,
       "type": "synthetic",
       "source": "opencv_extra",
-      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg",
+      "color_fraction": 0.385
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/noise/view3.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/noise/view3.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "noise",
       "params": {
         "sigma": 25
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 3,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/blur/view3.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/blur/view3.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "blur",
       "params": {
         "kernel": "motion",
         "length": 15,
-        "angle_deg": 13.55,
+        "angle_deg": 24.82,
         "noise_sigma": 2
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 3,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/uneven_light/view3.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/uneven_light/view3.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "uneven_light",
       "params": {
         "light_min": 0.08,
         "light_max": 1.0,
-        "gradient_angle_deg": 125.8,
+        "gradient_angle_deg": 217.2,
         "gamma": 1.2,
         "noise_sigma": 4
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 3,
       "type": "synthetic",
       "source": "opencv_extra",
       "original": "https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/stitching/boat1.jpg"
     },
     {
-      "path": "scenes/S06_thuyen_buom_ground_truth/jpeg/view3.jpg",
+      "path": "scenes/S04_thuyen_buom_ground_truth/jpeg/view3.jpg",
       "width": 1024,
       "height": 683,
       "degradation": "jpeg",
       "params": {
         "quality": 10
       },
-      "scene": "S06_thuyen_buom_ground_truth",
+      "scene": "S04_thuyen_buom_ground_truth",
       "view": 3,
       "type": "synthetic",
       "source": "opencv_extra",
@@ -1214,7 +780,8 @@
       "degradation": "clean",
       "type": "single",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg",
+      "color_fraction": 0.889
     },
     {
       "path": "single/noise/fruits.jpg",
@@ -1278,7 +845,8 @@
       "degradation": "clean",
       "type": "single",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/building.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/building.jpg",
+      "color_fraction": 0.457
     },
     {
       "path": "single/noise/building.jpg",
@@ -1342,7 +910,8 @@
       "degradation": "clean",
       "type": "single",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/butterfly.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/butterfly.jpg",
+      "color_fraction": 0.636
     },
     {
       "path": "single/noise/butterfly.jpg",
@@ -1406,7 +975,8 @@
       "degradation": "clean",
       "type": "single",
       "source": "skimage",
-      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/coffee.png"
+      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/coffee.png",
+      "color_fraction": 0.944
     },
     {
       "path": "single/noise/coffee.jpg",
@@ -1541,6 +1111,20 @@
       "source": "opencv_samples"
     },
     {
+      "path": "error_cases/E08_anh_xam/anh_xam_1kenh.png",
+      "width": 600,
+      "height": 768,
+      "case": "E08",
+      "source": "opencv_extra"
+    },
+    {
+      "path": "error_cases/E08_anh_xam/anh_xam_jpeg.jpg",
+      "width": 1024,
+      "height": 575,
+      "case": "E08",
+      "source": "opencv_extra"
+    },
+    {
       "path": "error_cases/E07_hai_anh_giong_het/img1.jpg",
       "width": 1024,
       "height": 683,
@@ -1560,7 +1144,8 @@
       "height": 480,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg",
+      "color_fraction": 0.889
     },
     {
       "path": "collection/c02_baboon.jpg",
@@ -1568,7 +1153,8 @@
       "height": 512,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/baboon.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/baboon.jpg",
+      "color_fraction": 0.875
     },
     {
       "path": "collection/c03_building.jpg",
@@ -1576,15 +1162,17 @@
       "height": 600,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/building.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/building.jpg",
+      "color_fraction": 0.457
     },
     {
-      "path": "collection/c04_home.jpg",
+      "path": "collection/c04_palace.jpg",
       "width": 512,
       "height": 384,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/home.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/home.jpg",
+      "color_fraction": 0.951
     },
     {
       "path": "collection/c05_orange.jpg",
@@ -1592,7 +1180,8 @@
       "height": 512,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/orange.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/orange.jpg",
+      "color_fraction": 0.782
     },
     {
       "path": "collection/c06_apple.jpg",
@@ -1600,7 +1189,8 @@
       "height": 512,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/apple.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/apple.jpg",
+      "color_fraction": 0.984
     },
     {
       "path": "collection/c07_butterfly.jpg",
@@ -1608,7 +1198,8 @@
       "height": 356,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/butterfly.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/butterfly.jpg",
+      "color_fraction": 0.636
     },
     {
       "path": "collection/c08_candies.jpg",
@@ -1616,15 +1207,17 @@
       "height": 356,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/smarties.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/smarties.png",
+      "color_fraction": 0.217
     },
     {
-      "path": "collection/c09_chessboard.jpg",
+      "path": "collection/c09_circuit_board.jpg",
       "width": 640,
       "height": 480,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/board.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/board.jpg",
+      "color_fraction": 0.807
     },
     {
       "path": "collection/c10_graffiti.jpg",
@@ -1632,15 +1225,17 @@
       "height": 640,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/graf1.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/graf1.png",
+      "color_fraction": 0.349
     },
     {
-      "path": "collection/c11_aerial.jpg",
-      "width": 640,
-      "height": 480,
+      "path": "collection/c11_aloe.jpg",
+      "width": 1024,
+      "height": 887,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/aero1.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/aloeL.jpg",
+      "color_fraction": 0.996
     },
     {
       "path": "collection/c12_toy_whale.jpg",
@@ -1648,31 +1243,35 @@
       "height": 388,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/rubberwhale1.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/rubberwhale1.png",
+      "color_fraction": 0.945
     },
     {
-      "path": "collection/c13_basketball.jpg",
-      "width": 640,
-      "height": 480,
-      "type": "collection",
-      "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/basketball1.png"
-    },
-    {
-      "path": "collection/c14_box_scene.jpg",
+      "path": "collection/c13_dog.jpg",
       "width": 512,
-      "height": 384,
+      "height": 512,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/box_in_scene.png"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/chicky_512.png",
+      "color_fraction": 0.669
     },
     {
-      "path": "collection/c15_fish.jpg",
+      "path": "collection/c14_street.jpg",
+      "width": 751,
+      "height": 563,
+      "type": "collection",
+      "source": "opencv_samples",
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/leuvenA.jpg",
+      "color_fraction": 0.353
+    },
+    {
+      "path": "collection/c15_cartoon_fish.jpg",
       "width": 259,
       "height": 194,
       "type": "collection",
       "source": "opencv_samples",
-      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/HappyFish.jpg"
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/HappyFish.jpg",
+      "color_fraction": 0.418
     },
     {
       "path": "collection/c16_coffee.jpg",
@@ -1680,7 +1279,8 @@
       "height": 400,
       "type": "collection",
       "source": "skimage",
-      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/coffee.png"
+      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/coffee.png",
+      "color_fraction": 0.944
     },
     {
       "path": "collection/c17_cat.jpg",
@@ -1688,7 +1288,8 @@
       "height": 300,
       "type": "collection",
       "source": "skimage",
-      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/chelsea.png"
+      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/chelsea.png",
+      "color_fraction": 0.974
     },
     {
       "path": "collection/c18_rocket.jpg",
@@ -1696,7 +1297,8 @@
       "height": 427,
       "type": "collection",
       "source": "skimage",
-      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/rocket.jpg"
+      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/rocket.jpg",
+      "color_fraction": 0.877
     },
     {
       "path": "collection/c19_motorcycle.jpg",
@@ -1704,23 +1306,26 @@
       "height": 500,
       "type": "collection",
       "source": "skimage",
-      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/motorcycle_left.png"
+      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/motorcycle_left.png",
+      "color_fraction": 0.51
     },
     {
-      "path": "collection/c20_galaxies.jpg",
-      "width": 1000,
-      "height": 872,
+      "path": "collection/c20_squirrel.jpg",
+      "width": 535,
+      "height": 426,
       "type": "collection",
-      "source": "skimage",
-      "original": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/hubble_deep_field.jpg"
+      "source": "opencv_samples",
+      "original": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/squirrel_cls.jpg",
+      "color_fraction": 0.875
     }
   ],
+  "color_rule": "Chỉ dùng ảnh màu: ảnh sạch phải có ≥ 15% pixel có chroma Lab > 8 (trừ error_cases/E08)",
   "scenes": [
     {
       "id": "S01_nha_tho_toi",
-      "views": 3,
+      "views": 2,
       "type": "ảnh thật",
-      "description": "Nội thất nhà thờ, ánh sáng yếu, 3 ảnh xoay ngang",
+      "description": "Nội thất nhà thờ, ánh sáng yếu, 2 ảnh xoay ngang",
       "caption_en": "dark cathedral interior with gothic arches",
       "caption_vi": "bên trong nhà thờ tối với mái vòm gothic"
     },
@@ -1733,15 +1338,7 @@
       "caption_vi": "dãy cung điện dài bên bờ sông phản chiếu trên mặt nước"
     },
     {
-      "id": "S03_nui_tuyet",
-      "views": 2,
-      "type": "ảnh thật",
-      "description": "Núi tuyết; 2 ảnh khác màu (1 ảnh gần như đen trắng) và khác phơi sáng",
-      "caption_en": "snowy mountain peaks under a blue sky",
-      "caption_vi": "dãy núi tuyết dưới bầu trời xanh"
-    },
-    {
-      "id": "S04_cau_da_co",
+      "id": "S03_cau_da_co",
       "views": 2,
       "type": "ảnh thật",
       "description": "Cầu đá cổ nhiều vòm, 2 ảnh",
@@ -1749,15 +1346,7 @@
       "caption_vi": "cây cầu đá cổ nhiều vòm bắc qua sông"
     },
     {
-      "id": "S05_ban_do",
-      "views": 3,
-      "type": "ảnh thật",
-      "description": "Bản đồ giấy chụp từng phần, ít màu, nhiều chi tiết lặp",
-      "caption_en": "black and white street map of a city",
-      "caption_vi": "bản đồ đường phố đen trắng"
-    },
-    {
-      "id": "S06_thuyen_buom_ground_truth",
+      "id": "S04_thuyen_buom_ground_truth",
       "views": 3,
       "type": "tổng hợp (biết homography)",
       "description": "3 khung nhìn phối cảnh cắt từ 1 ảnh thuyền buồm bên pháo đài độ phân giải cao, có xoay ±4° và méo phối cảnh; homography chuẩn trong homography_ground_truth.json",

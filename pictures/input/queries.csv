@@ -3,17 +3,13 @@ Q_S01_en,dark cathedral interior with gothic arches,en,S01_nha_tho_toi,Cảnh c�
 Q_S01_vi,bên trong nhà thờ tối với mái vòm gothic,vi,S01_nha_tho_toi,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
 Q_S02_en,long palace buildings along a river embankment reflected in the water,en,S02_song_thanh_pho,Cảnh có trong pipeline
 Q_S02_vi,dãy cung điện dài bên bờ sông phản chiếu trên mặt nước,vi,S02_song_thanh_pho,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
-Q_S03_en,snowy mountain peaks under a blue sky,en,S03_nui_tuyet,Cảnh có trong pipeline
-Q_S03_vi,dãy núi tuyết dưới bầu trời xanh,vi,S03_nui_tuyet,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
-Q_S04_en,ancient stone aqueduct bridge with arches over a river,en,S04_cau_da_co,Cảnh có trong pipeline
-Q_S04_vi,cây cầu đá cổ nhiều vòm bắc qua sông,vi,S04_cau_da_co,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
-Q_S05_en,black and white street map of a city,en,S05_ban_do,Cảnh có trong pipeline
-Q_S05_vi,bản đồ đường phố đen trắng,vi,S05_ban_do,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
-Q_S06_en,tall sailing ship moored near a fortress with a golden spire,en,S06_thuyen_buom_ground_truth,Cảnh có trong pipeline
-Q_S06_vi,thuyền buồm cổ neo gần pháo đài có ngọn tháp vàng,vi,S06_thuyen_buom_ground_truth,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
+Q_S03_en,ancient stone aqueduct bridge with arches over a river,en,S03_cau_da_co,Cảnh có trong pipeline
+Q_S03_vi,cây cầu đá cổ nhiều vòm bắc qua sông,vi,S03_cau_da_co,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
+Q_S04_en,tall sailing ship moored near a fortress with a golden spire,en,S04_thuyen_buom_ground_truth,Cảnh có trong pipeline
+Q_S04_vi,thuyền buồm cổ neo gần pháo đài có ngọn tháp vàng,vi,S04_thuyen_buom_ground_truth,Chỉ đúng nếu mô hình hỗ trợ tiếng Việt
 Q_c17_en,a cat,en,c17_cat.jpg,Ảnh trong bộ sưu tập
 Q_c16_vi,một tách cà phê,vi,c16_coffee.jpg,Ảnh trong bộ sưu tập
 Q_ERR_empty,,-,,Lỗi: truy vấn trống → ứng dụng phải báo lỗi
 Q_ERR_space,   ,-,,Lỗi: chỉ có khoảng trắng → coi như trống
-Q_lang_ja,雪山,ja,S03_nui_tuyet,Ngôn ngữ có thể không được hỗ trợ → ghi nhận vào hạn chế
+Q_lang_ja,古い石の橋,ja,S03_cau_da_co,Ngôn ngữ có thể không được hỗ trợ → ghi nhận vào hạn chế
 Q_none,an underwater coral reef with sharks,en,,Không có cảnh phù hợp → điểm tương đồng đều thấp
