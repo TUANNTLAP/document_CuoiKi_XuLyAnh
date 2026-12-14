@@ -1,0 +1,12 @@
+# File tạm/khoá của Microsoft Office (tạo ra khi đang mở file)
+~$*
+*.tmp
+
+# File hệ thống
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
