@@ -1,3 +1,16 @@
 numpy>=1.24
 opencv-python>=4.8
 flask>=3.0
+pillow>=10.0
+
+# Bước 4 – tìm ảnh bằng câu mô tả (TV3): OpenCLIP xlm-roberta-base-ViT-B-32, fp16
+# Windows/macOS: pip cài bản CPU. Linux không GPU nên cài torch bản CPU trước cho nhẹ:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.6
+torchvision
+open_clip_torch>=2.24
+transformers>=4.40
+sentencepiece
+
+# Phương án 2 (chỉ tiếng Việt) – ViCLIP-OT, chỉ cài khi dùng RETRIEVAL_BACKEND=viclip-ot:
+#   pip install "transformers>=4.57,<5" "torch>=2.8,<2.10" "torchvision>=0.23,<0.25" timm

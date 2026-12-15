@@ -5,7 +5,12 @@ async function loadStatus() {
     const response = await fetch('/api/status');
     const data = await response.json();
     document.getElementById('appStatus').textContent =
-      `Stitch ✓ · Restore ✓ · Depth fallback · Search fallback`;
+      `Stitch ✓ · Restore ✓ · Depth: ${data.depth} · Search: ${data.search}`;
+    const idx = data.search_index || {};
+    document.getElementById('searchInfo').textContent =
+      `Mô hình: ${idx.model || data.search} · Ngôn ngữ truy vấn: ${data.supported_languages.join(', ')} · ` +
+      `Chỉ mục: ${idx.indexed ?? 0}/${idx.images ?? 0} ảnh (${idx.library_images ?? 0} ảnh từ pipeline)` +
+      (idx.loaded ? ` · ${idx.precision} trên ${idx.device}` : ' · mô hình nạp ở lần tìm đầu tiên');
   } catch (_) {
     document.getElementById('appStatus').textContent = 'Server offline';
   }
@@ -30,6 +35,7 @@ document.getElementById('runPipeline').addEventListener('click', async () => {
   [...files].forEach(file => form.append('images', file));
   form.append('reference', document.getElementById('reference').value);
   form.append('intensity', document.getElementById('intensity').value);
+  form.append('index_effect', document.getElementById('indexEffect').checked ? '1' : '0');
   const clean = document.getElementById('clean').files[0];
   if (clean) form.append('clean', clean);
 
@@ -68,6 +74,12 @@ document.getElementById('runPipeline').addEventListener('click', async () => {
 
   document.getElementById('exportLink').href = `/api/export/${currentSession}`;
   document.getElementById('exportLink').textContent = 'Tải ZIP kết quả';
+
+  const idx = data.search_index || {};
+  document.getElementById('libraryMessage').textContent = idx.error
+    ? `Chưa thêm được vào chỉ mục [${idx.error.code}]: ${idx.error.message}`
+    : idx.message || `Đã thêm ${(idx.added || []).length} ảnh của phiên vào chỉ mục tìm kiếm.`;
+  loadStatus();
 });
 
 document.getElementById('intensity').addEventListener('input', event => {
@@ -92,10 +104,11 @@ document.getElementById('intensity').addEventListener('change', async event => {
 
 async function runSearch() {
   const query = document.getElementById('query').value.trim();
+  document.getElementById('searchMessage').textContent = 'Đang tìm (lần đầu cần nạp mô hình, có thể mất vài chục giây)...';
   const response = await fetch('/api/search', {
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({query, top_k:5})
+    body:JSON.stringify({query, top_k:Number(document.getElementById('topK').value)})
   });
   const data = await response.json();
   if (!response.ok) {
@@ -104,17 +117,39 @@ async function runSearch() {
     document.getElementById('searchResults').innerHTML = '';
     return;
   }
-  document.getElementById('searchMessage').textContent = data.method;
-  document.getElementById('searchResults').innerHTML = data.results.map(item =>
-    `<article class="search-card">
-      <img src="${item.url}" alt="${item.caption_en}">
-      <b>${item.caption_vi}</b>
-      <span>${(item.score * 100).toFixed(1)}% · ${item.file}</span>
-    </article>`
-  ).join('');
+  document.getElementById('searchMessage').textContent =
+    data.results.length ? `${data.method} · điểm = độ tương đồng cosine giữa ảnh và câu mô tả`
+                        : 'Chỉ mục chưa có ảnh nào.';
+  document.getElementById('searchResults').innerHTML = data.results.map((item, rank) => {
+    const title = item.origin === 'library'
+      ? `Ảnh ${item.kind === 'effect' ? 'hiệu ứng' : 'đã phục hồi'} · phiên ${String(item.session || '').slice(0, 8)}`
+      : (item.caption_vi || item.file);
+    return `<article class="search-card">
+      <img src="${item.url}" alt="${title}">
+      <b>#${rank + 1} · ${title}</b>
+      <span>điểm ${Number(item.score).toFixed(3)}</span>
+      <span class="origin">${item.origin === 'library' ? 'từ pipeline' : 'bộ sưu tập'} · ${item.file}</span>
+    </article>`;
+  }).join('');
+  loadStatus();
 }
 
 document.getElementById('searchButton').addEventListener('click', runSearch);
+
+document.getElementById('importLibrary').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append('archive', file);
+  document.getElementById('libraryMessage').textContent = 'Đang nhập bộ sưu tập...';
+  const response = await fetch('/api/library/import', { method:'POST', body:form });
+  const data = await response.json();
+  document.getElementById('libraryMessage').textContent = response.ok
+    ? `Đã nhập ${data.added_images} ảnh; chỉ mục có ${data.indexed}/${data.images} ảnh.`
+    : `Lỗi [${data.error.code}]: ${data.error.message}`;
+  event.target.value = '';
+  loadStatus();
+});
 document.getElementById('query').addEventListener('keydown', event => {
   if (event.key === 'Enter') runSearch();
 });

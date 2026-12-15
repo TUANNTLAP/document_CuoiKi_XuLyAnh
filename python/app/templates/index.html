@@ -71,12 +71,24 @@
         <div><span class="step-number">04</span><h2>Tìm ảnh bằng câu mô tả</h2></div>
         <span class="badge">EN / VI</span>
       </div>
+      <p class="message" id="searchInfo">Đang kiểm tra mô hình tìm kiếm...</p>
       <div class="search-row">
         <input id="query" type="text" placeholder="Ví dụ: a butterfly on a flower hoặc con bướm đậu trên hoa">
+        <select id="topK" aria-label="Số kết quả">
+          <option value="3">Top 3</option>
+          <option value="5" selected>Top 5</option>
+          <option value="10">Top 10</option>
+        </select>
         <button class="primary" id="searchButton">Tìm kiếm</button>
       </div>
       <p class="message" id="searchMessage"></p>
       <div class="search-results" id="searchResults"></div>
+      <div class="library-tools">
+        <label class="check"><input type="checkbox" id="indexEffect"> Khi chạy pipeline, lập chỉ mục cả ảnh hiệu ứng (mặc định chỉ ảnh đã phục hồi)</label>
+        <a class="secondary" id="exportLibrary" href="/api/library/export">Xuất bộ sưu tập + chỉ mục (ZIP)</a>
+        <label class="file-button">Nhập bộ sưu tập ZIP<input type="file" id="importLibrary" accept=".zip"></label>
+      </div>
+      <p class="message" id="libraryMessage"></p>
     </section>
 
     <section class="panel export-panel">

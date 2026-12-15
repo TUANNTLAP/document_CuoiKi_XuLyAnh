@@ -15,3 +15,6 @@ __pycache__/
 # Weights/model tải về và kết quả từng phiên chạy app
 python/models/
 python/app/results/*/
+
+# Bước 4: thư viện ảnh + chỉ mục tìm kiếm sinh ra khi chạy app
+python/search_data/

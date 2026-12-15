@@ -1,10 +1,48 @@
 # Final Project — README và trạng thái theo phân công
 
-README này tổng hợp phần TV1 đã làm, trạng thái đối chiếu với workbook và các
-bước tiếp theo cho TV2/TV3. Phạm vi hiện tại của repository chủ yếu là bước 1
-(căn chỉnh và ghép ảnh); chưa có ứng dụng web hoàn chỉnh hay các bước phục hồi,
-xử lý chiều sâu và tìm kiếm đã tích hợp.
+README này là điểm bắt đầu cho cả nhóm: cách chạy, cấu trúc thư mục, quy định làm việc chung,
+rồi trạng thái từng phần theo phân công. Ứng dụng web đã chạy đủ 4 bước (ghép → phục hồi →
+chiều sâu → tìm kiếm); bước 2 và 3 hiện vẫn là bản tạm, chờ TV2 thay.
 
+## Bắt đầu nhanh (đọc trước)
+
+Cần: Python 3.10 trở lên, Git, khoảng 3 GB ổ trống và mạng ở **lần chạy đầu tiên**.
+Mọi lệnh chạy từ **thư mục gốc** repository (PowerShell).
+
+```powershell
+# 1. Lấy code mới nhất
+git pull
+
+# 2. Cài thư viện (lần đầu, hoặc khi requirements.txt thay đổi)
+python -m pip install -r python\requirements.txt
+
+# 3. Chạy ứng dụng web, rồi mở http://127.0.0.1:5000
+python python\app\app.py
+```
+
+**Mô hình tìm kiếm (bước 4) không có trên GitHub** – file weights 1,46 GB, vượt giới hạn 100 MB
+của GitHub. Lần đầu bấm "Tìm kiếm" (hoặc chạy `eval_retrieval.py`), máy **tự tải** mô hình
+OpenCLIP từ Hugging Face vào `python/models/` (vài phút). Từ lần sau chạy không cần mạng.
+
+- Mạng chậm / không vào được Hugging Face: xin bạn cùng nhóm chép nguyên thư mục `python/models/`
+  (~1,4 GB, qua USB/Drive) vào đúng chỗ đó trên máy mình, rồi chạy với `$env:HF_HUB_OFFLINE="1"`.
+- Chưa có mô hình: bước 1–3 vẫn chạy bình thường, chỉ ô tìm kiếm báo lỗi `model_missing`.
+- Cảnh báo `symlinks` / `unauthenticated requests` khi tải trên Windows là vô hại.
+
+Lệnh hay dùng:
+
+| Việc | Lệnh |
+|---|---|
+| Chạy toàn bộ test (không cần mô hình) | `python -m pytest python\tests -q` |
+| Ghép ảnh clean S1–S4 (bước 1) | `python python\pipeline\stitching.py --all-clean` |
+| Chạy các ca kiểm thử của TV1 | `python python\scripts\validate.py` |
+| Đánh giá tìm kiếm với `queries.csv` (bước 4) | `python python\scripts\eval_retrieval.py` |
+
+Các thư mục **tự sinh khi chạy, không đưa lên git**: `python/models/` (weights),
+`python/search_data/` (thư viện + chỉ mục tìm kiếm), `python/app/results/<mã phiên>/`.
+Hướng dẫn chi tiết từng bước: [`python/pipeline/README.md`](python/pipeline/README.md) (ghép ảnh),
+[`python/pipeline/RETRIEVAL.md`](python/pipeline/RETRIEVAL.md) (tìm kiếm),
+[`python/app/README.md`](python/app/README.md) (web app, API).
 
 ## Cấu trúc thư mục
 
@@ -40,7 +78,7 @@ Nhóm đã thống nhất: **`python/app/app.py` chỉ nhận request, gọi hà
 | `python/pipeline/stitching.py` | 1 – căn chỉnh & hợp nhất | TV1 | |
 | `python/pipeline/restoration.py` | 2 – phục hồi | TV2 | hiện là bản tạm (Gaussian+median / Fast NLM) |
 | `python/pipeline/depth.py` | 3 – chiều sâu | TV2 | hiện là pseudo-depth tạm |
-| `python/pipeline/retrieval.py` | 4 – tìm kiếm | TV3 | hiện so khớp caption tạm – **chưa đạt đề**, cần thay bằng OpenCLIP |
+| `python/pipeline/retrieval.py` | 4 – tìm kiếm | TV3 | OpenCLIP `xlm-roberta-base-ViT-B-32`, fp16 – xem [`RETRIEVAL.md`](python/pipeline/RETRIEVAL.md) |
 | `python/app/templates/`, `python/app/static/` | giao diện | TV3 | |
 | `python/app/app.py` | route, nối pipeline | TV1 | sửa route mới cần báo TV1 |
 | `python/pipeline/errors.py`, `paths.py` | dùng chung | cả nhóm | đổi phải báo cả nhóm |
@@ -72,8 +110,10 @@ depth_to_color(depth) -> img;  save_depth(path, depth);  load_depth(path) -> dep
 # retrieval.py (TV3)
 METHOD_INFO: dict                      # khoá bắt buộc: "method", "short", "supported_languages"
 list_collection() -> [{"file", "caption_en", "caption_vi"}, ...]
-search(query, top_k) -> [{"file", "score", ...}, ...]    # giảm dần theo score
-# dự kiến thêm khi dùng CLIP: add_image(path, meta), save_index(folder), load_index(folder)
+search(query, top_k) -> [{"id", "file", "origin", "score", ...}, ...]   # giảm dần theo score
+add_image(path, meta) -> {"id", "file", "indexed", ...}  # app gọi sau mỗi lượt pipeline (ảnh đã phục hồi)
+status() -> dict;  refresh_index(force=False) -> int
+export_archive() -> bytes;  import_archive(data) -> dict;  library_file(name) -> Path
 ```
 
 - Lỗi cần báo cho người dùng: `raise PipelineError("ma_loi", "Thông báo tiếng Việt")`
@@ -113,7 +153,9 @@ python -m pytest python\tests -q
 - Weights tải tự động lần đầu chạy hoặc ghi rõ cách tải trong README của module; lưu vào
   `python/models/` (đã bỏ qua trong git). Thiếu model → `PipelineError("model_missing", ...)`,
   không để app bị crash.
-- Bước 4 dùng OpenCLIP `xlm-roberta-base-ViT-B-32` (`laion5b_s13b_b90k`), truy vấn tiếng Việt và tiếng Anh.
+- Bước 4 dùng OpenCLIP `xlm-roberta-base-ViT-B-32` (`laion5b_s13b_b90k`) nạp fp16, truy vấn tiếng Việt và
+  tiếng Anh; phương án 2 là ViCLIP-OT (chỉ tiếng Việt). Chi tiết: `python/pipeline/RETRIEVAL.md`.
+- Test mặc định chạy với backend `debug-caption` (không cần tải mô hình); backend này **không** được dùng để nộp.
 
 ## Trạng thái hiện tại đối chiếu workbook
 

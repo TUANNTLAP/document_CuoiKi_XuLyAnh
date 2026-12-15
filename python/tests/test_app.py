@@ -71,3 +71,40 @@ def test_pipeline_runs_single_color_image_and_exports_files():
     export_response = client.get(f"/api/export/{payload['session']}")
     assert export_response.status_code == 200
     assert export_response.mimetype == "application/zip"
+
+
+def test_pipeline_adds_restored_image_to_search_index_and_library_routes_work():
+    source = ROOT / "pictures" / "input" / "collection" / "c05_orange.jpg"
+    ok, encoded = cv2.imencode(".jpg", cv2.imread(str(source), cv2.IMREAD_COLOR))
+    assert ok
+    client = app.test_client()
+    before = client.get("/api/status").get_json()["search_index"]["library_images"]
+
+    response = client.post(
+        "/api/pipeline",
+        data={"images": (io.BytesIO(encoded.tobytes()), "orange.jpg"), "index_effect": "1"},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    added = response.get_json()["search_index"]["added"]
+    assert [a["kind"] for a in added] == ["restored", "effect"]
+    assert all(a["indexed"] for a in added)
+    status = client.get("/api/status").get_json()["search_index"]
+    assert status["library_images"] == before + 2
+
+    name = added[0]["id"].split("/", 1)[1]
+    assert client.get(f"/api/library/images/{name}").status_code == 200
+    assert client.get("/api/library/images/khong_co.jpg").status_code == 404
+
+    exported = client.get("/api/library/export")
+    assert exported.status_code == 200 and exported.mimetype == "application/zip"
+    imported = client.post("/api/library/import",
+                           data={"archive": (io.BytesIO(exported.data), "search_collection.zip")},
+                           content_type="multipart/form-data")
+    assert imported.status_code == 200 and imported.get_json()["added_images"] == 0
+    bad = client.post("/api/library/import", data={"archive": (io.BytesIO(b"abc"), "x.zip")},
+                      content_type="multipart/form-data")
+    assert bad.status_code == 400 and bad.get_json()["error"]["code"] == "invalid_archive"
+
+    results = client.post("/api/search", json={"query": "a single orange fruit", "top_k": 3}).get_json()["results"]
+    assert results[0]["url"].startswith("/api/")
