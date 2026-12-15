@@ -15,18 +15,105 @@ document_CuoiKi_XuLyAnh/
 ├── python/                   # toàn bộ mã nguồn Python
 │   ├── requirements.txt
 │   ├── app/                  # ứng dụng web Flask (app.py, templates/, static/, results/ của từng phiên)
-│   ├── pipeline/             # các bước xử lý ảnh – hiện có stitching.py (bước 1) + README
+│   ├── pipeline/             # thuật toán: stitching.py (TV1), restoration.py + depth.py (TV2),
+│   │                         #   retrieval.py (TV3), errors.py, paths.py
 │   ├── scripts/              # prepare_inputs.py (sinh bộ ảnh), validate.py (ca kiểm thử TV1)
-│   └── tests/                # pytest: test_stitching.py, test_app.py
+│   └── tests/                # pytest: test_pipeline_contract.py, test_stitching.py, test_app.py
 └── pictures/                 # chỉ chứa dữ liệu
     ├── input/                # bộ ảnh đầu vào (xem input/README.md)
     ├── output/
     └── results/              # kết quả minh họa: stitching/, tv1_validation/
 ```
 
-Mọi lệnh bên dưới chạy từ **thư mục gốc** repository. Module mới của TV2/TV3
-(phục hồi, depth, tìm kiếm) nên đặt trong `python/pipeline/` và test trong
-`python/tests/`.
+Mọi lệnh bên dưới chạy từ **thư mục gốc** repository. Quy định chia file và API giữa các thành viên: xem mục
+**Quy định làm việc chung** ngay bên dưới.
+
+## Quy định làm việc chung (bắt buộc)
+
+Nhóm đã thống nhất: **`python/app/app.py` chỉ nhận request, gọi hàm trong
+`python/pipeline/` và lưu kết quả.** Không viết thuật toán xử lý ảnh trong `app.py`.
+
+### 1. Ai sở hữu file nào
+
+| File | Bước | Phụ trách | Ghi chú |
+|---|---|---|---|
+| `python/pipeline/stitching.py` | 1 – căn chỉnh & hợp nhất | TV1 | |
+| `python/pipeline/restoration.py` | 2 – phục hồi | TV2 | hiện là bản tạm (Gaussian+median / Fast NLM) |
+| `python/pipeline/depth.py` | 3 – chiều sâu | TV2 | hiện là pseudo-depth tạm |
+| `python/pipeline/retrieval.py` | 4 – tìm kiếm | TV3 | hiện so khớp caption tạm – **chưa đạt đề**, cần thay bằng OpenCLIP |
+| `python/app/templates/`, `python/app/static/` | giao diện | TV3 | |
+| `python/app/app.py` | route, nối pipeline | TV1 | sửa route mới cần báo TV1 |
+| `python/pipeline/errors.py`, `paths.py` | dùng chung | cả nhóm | đổi phải báo cả nhóm |
+
+Chỉ sửa file của mình. Cần sửa file người khác thì nhắn người đó hoặc mở Pull Request để họ duyệt.
+
+### 2. API công khai (hợp đồng giữa các module)
+
+`app.py` chỉ được gọi các tên dưới đây. Bên trong module được viết lại tuỳ ý,
+nhưng **giữ nguyên tên hàm, tham số và kiểu trả về**.
+
+```python
+# Quy ước ảnh: numpy uint8, BGR, 3 kênh (H, W, 3). Mask/biên: uint8 (H, W), 0–255.
+
+# stitching.py (TV1)
+stitch_images(images, reference_index) -> StitchResult   # .panorama, .status, .message, .to_dict() ...
+
+# restoration.py (TV2)
+METHOD_INFO: dict                      # khoá bắt buộc: "baseline", "enhanced"
+restore(image) -> {"baseline": img, "restored": img}     # "restored" là đầu vào bước 3 và 4
+evaluate(clean, outputs: dict) -> {tên: {"psnr": float, "ssim": float}}
+
+# depth.py (TV2)
+METHOD_INFO: dict                      # khoá bắt buộc: "method"
+estimate_depth(image) -> DepthResult   # .depth float32 [0,1] (1 = gần), .foreground_mask, .edges
+apply_effect(image, depth, intensity: 0..1) -> (effect_img, soft_mask)
+depth_to_color(depth) -> img;  save_depth(path, depth);  load_depth(path) -> depth
+
+# retrieval.py (TV3)
+METHOD_INFO: dict                      # khoá bắt buộc: "method", "short", "supported_languages"
+list_collection() -> [{"file", "caption_en", "caption_vi"}, ...]
+search(query, top_k) -> [{"file", "score", ...}, ...]    # giảm dần theo score
+# dự kiến thêm khi dùng CLIP: add_image(path, meta), save_index(folder), load_index(folder)
+```
+
+- Lỗi cần báo cho người dùng: `raise PipelineError("ma_loi", "Thông báo tiếng Việt")`
+  (từ `pipeline.errors`). App tự trả JSON `{"error": {"code", "message"}}`.
+  Ví dụ mã đang dùng: `empty_query`, `invalid_file`, `color_image_required`, `model_missing`.
+- Đường dẫn lấy từ `pipeline.paths` (`PICTURES`, `COLLECTION_DIR`, `MODELS_DIR`…),
+  không tự ghép `Path(__file__).parent...`.
+- Muốn **đổi API** (thêm/đổi tham số, đổi kiểu trả về): báo cả nhóm trước, rồi sửa module +
+  `app.py` + `python/tests/test_pipeline_contract.py` + mục này trong **cùng một commit**.
+
+### 3. Test trước khi đẩy code
+
+```powershell
+python -m pytest python\tests -q
+```
+
+- `test_pipeline_contract.py` kiểm tra API ở mục 2; **phải luôn qua**.
+- Thêm test cho phần mình trong `python/tests/test_<module>.py`.
+- Không đẩy code làm hỏng test của người khác.
+
+### 4. Git
+
+- Mỗi người làm trên nhánh riêng: `tv1-...`, `tv2-restoration`, `tv3-retrieval`…
+- Trước khi làm mỗi ngày: `git checkout main && git pull`, rồi `git merge main` vào nhánh của mình.
+- Gộp vào `main` ít nhất **mỗi ngày một lần** (hạn chót 21/12): test qua → Pull Request → người
+  khác xem nhanh → merge.
+- Commit message ghi rõ người và việc, ví dụ `TV2: viec 15 - them NAFNet`.
+- **Không commit**: weights/model (`python/models/`), thư mục kết quả mỗi lần chạy app
+  (`python/app/results/<mã phiên>/`), file tạm Excel `~$*`, `__pycache__`.
+  Kết quả minh hoạ để nộp đặt trong `pictures/results/`.
+- **Không tự chạy lại** `python/scripts/prepare_inputs.py` rồi commit: dùng chung bộ ảnh đã có trên git
+  để số đo của mọi người giống nhau.
+
+### 5. Model và thư viện
+
+- Thư viện mới thêm vào `python/requirements.txt` (kèm phiên bản tối thiểu) trong cùng commit.
+- Weights tải tự động lần đầu chạy hoặc ghi rõ cách tải trong README của module; lưu vào
+  `python/models/` (đã bỏ qua trong git). Thiếu model → `PipelineError("model_missing", ...)`,
+  không để app bị crash.
+- Bước 4 dùng OpenCLIP `xlm-roberta-base-ViT-B-32` (`laion5b_s13b_b90k`), truy vấn tiếng Việt và tiếng Anh.
 
 ## Trạng thái hiện tại đối chiếu workbook
 

@@ -11,3 +11,7 @@ Desktop.ini
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Weights/model tải về và kết quả từng phiên chạy app
+python/models/
+python/app/results/*/
