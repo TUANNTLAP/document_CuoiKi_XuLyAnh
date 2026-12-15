@@ -65,6 +65,29 @@ def error_response(code: str, message: str, status: int = 400):
     return jsonify({"error": {"code": code, "message": message}}), status
 
 
+def result_url(item: dict) -> str:
+    if item.get("origin") == "library":
+        return f"/api/library/images/{item['file']}"
+    return f"/api/collection/{item['file']}"
+
+
+def index_session_outputs(session: Path, include_effect: bool) -> dict[str, object]:
+    """Thêm ảnh của phiên vào thư viện tìm kiếm. Lỗi ở bước này không làm hỏng cả pipeline."""
+    added = []
+    targets = [("restored", "restored.jpg")] + ([("effect", "effect.jpg")] if include_effect else [])
+    try:
+        for kind, name in targets:
+            entry = retrieval.add_image(session / name, {"kind": kind, "session": session.name,
+                                                         "name": f"{session.name[:8]}_{kind}"})
+            added.append({"id": entry["id"], "kind": kind, "indexed": entry["indexed"]})
+    except USER_ERRORS as error:
+        return {"added": added, "error": {"code": error.code, "message": str(error)}}
+    message = None if all(a["indexed"] for a in added) else (
+        "Ảnh đã được lưu vào thư viện nhưng chưa mã hoá vì chưa nạp được mô hình; "
+        "sẽ tự mã hoá khi mô hình sẵn sàng.")
+    return {"added": added, "message": message}
+
+
 # ----------------------------------------------------------------- routes
 @app.get("/")
 def index():
@@ -79,6 +102,7 @@ def status():
         "depth": depth.METHOD_INFO["method"],
         "search": retrieval.METHOD_INFO["short"],
         "supported_languages": retrieval.METHOD_INFO["supported_languages"],
+        "search_index": retrieval.status(),
     })
 
 
@@ -157,6 +181,9 @@ def pipeline():
         write_image(session / "effect.jpg", effected)
         write_image(session / "soft_mask.png", soft_mask)
 
+        # Bước 4 – thêm ảnh đã phục hồi (mặc định) và ảnh hiệu ứng (tuỳ chọn) vào chỉ mục tìm kiếm (TV3)
+        search_index = index_session_outputs(session, request.form.get("index_effect") in ("1", "true", "on"))
+
         def relative(name: str) -> str:
             return f"/api/result/{session.name}/{name}"
 
@@ -183,6 +210,7 @@ def pipeline():
                 "metrics": metrics,
             },
             "depth": {**depth.METHOD_INFO, "intensity": intensity},
+            "search_index": search_index,
         }
         (session / "pipeline.json").write_text(
             json.dumps(response, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -226,10 +254,47 @@ def search():
     try:
         results = retrieval.search(query, top_k)
     except USER_ERRORS as error:
-        return error_response(error.code, str(error))
+        return error_response(error.code, str(error), 503 if error.code == "model_missing" else 400)
     for item in results:
-        item.setdefault("url", f"/api/collection/{item['file']}")
-    return jsonify({"query": query, "method": retrieval.METHOD_INFO["method"], "results": results})
+        item["url"] = result_url(item)
+    return jsonify({"query": query, "method": retrieval.METHOD_INFO["method"],
+                    "supported_languages": retrieval.METHOD_INFO["supported_languages"], "results": results})
+
+
+@app.get("/api/library/images/<path:filename>")
+def library_image(filename: str):
+    try:
+        path = retrieval.library_file(filename)
+    except USER_ERRORS as error:
+        return error_response(error.code, str(error), 404)
+    return send_file(path)
+
+
+@app.get("/api/library/export")
+def export_library():
+    """Xuất bộ sưu tập (ảnh đã thêm + vector) để dựng lại chỉ mục ở lần chạy sau / máy khác."""
+    return send_file(io.BytesIO(retrieval.export_archive()), mimetype="application/zip", as_attachment=True,
+                     download_name="search_collection.zip")
+
+
+@app.post("/api/library/import")
+def import_library():
+    upload = request.files.get("archive")
+    if upload is None:
+        return error_response("invalid_archive", "Chưa chọn file ZIP bộ sưu tập.")
+    try:
+        return jsonify(retrieval.import_archive(upload.read()))
+    except USER_ERRORS as error:
+        return error_response(error.code, str(error))
+
+
+@app.post("/api/index/rebuild")
+def rebuild_index():
+    try:
+        encoded = retrieval.refresh_index(force=True)
+    except USER_ERRORS as error:
+        return error_response(error.code, str(error), 503 if error.code == "model_missing" else 400)
+    return jsonify({"encoded": encoded, **retrieval.status()})
 
 
 @app.get("/api/result/<session_name>/<path:filename>")

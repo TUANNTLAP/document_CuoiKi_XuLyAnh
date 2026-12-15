@@ -1,0 +1,456 @@
+{
+  "method": {
+    "method": "OpenCLIP xlm-roberta-base-ViT-B-32 (laion5b_s13b_b90k), fp16",
+    "short": "OpenCLIP xlm-roberta-base-ViT-B-32",
+    "backend": "openclip",
+    "supported_languages": [
+      "Tiếng Việt",
+      "English"
+    ],
+    "index_source": "ảnh đã phục hồi (mặc định) + bộ sưu tập pictures/input/collection",
+    "similarity": "cosine giữa vector ảnh và vector câu mô tả (cùng một mô hình)"
+  },
+  "model_status": {
+    "backend": "openclip",
+    "model": "OpenCLIP xlm-roberta-base-ViT-B-32 (laion5b_s13b_b90k)",
+    "supported_languages": [
+      "Tiếng Việt",
+      "English"
+    ],
+    "precision": "fp16",
+    "device": "cpu",
+    "loaded": true,
+    "load_seconds": 150.79,
+    "images": 24,
+    "indexed": 24,
+    "library_images": 4,
+    "data_dir": "C:\\Users\\Windows\\AppData\\Local\\Temp\\eval_retrieval_gh0nzlln\\data",
+    "last_encode_seconds": 0.43
+  },
+  "degradation": "noise",
+  "top_k": 5,
+  "index_seconds": 166.12,
+  "scenes": [
+    {
+      "scene": "S01_nha_tho_toi",
+      "views": 2,
+      "stitch": "accepted",
+      "id": "library/20261215_115020_S01_nha_tho_toi_19cdae.jpg"
+    },
+    {
+      "scene": "S02_song_thanh_pho",
+      "views": 3,
+      "stitch": "accepted",
+      "id": "library/20261215_115301_S02_song_thanh_pho_df3249.jpg"
+    },
+    {
+      "scene": "S03_cau_da_co",
+      "views": 2,
+      "stitch": "accepted",
+      "id": "library/20261215_115302_S03_cau_da_co_3fe5ba.jpg"
+    },
+    {
+      "scene": "S04_thuyen_buom_ground_truth",
+      "views": 3,
+      "stitch": "accepted",
+      "id": "library/20261215_115304_S04_thuyen_buom_ground_truth_b74439.jpg"
+    }
+  ],
+  "summary_by_language": {
+    "en": {
+      "queries": 5,
+      "recall@1": 0.8,
+      "recall@5": 1.0,
+      "mrr": 0.9
+    },
+    "vi": {
+      "queries": 5,
+      "recall@1": 0.8,
+      "recall@5": 1.0,
+      "mrr": 0.9
+    },
+    "ja": {
+      "queries": 1,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    }
+  },
+  "queries": [
+    {
+      "id": "Q_S01_en",
+      "query": "dark cathedral interior with gothic arches",
+      "language": "en",
+      "expected": "S01_nha_tho_toi",
+      "query_ms": 347.1,
+      "top": [
+        {
+          "name": "S01_nha_tho_toi",
+          "score": 0.2515
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.0905
+        },
+        {
+          "name": "c04_palace.jpg",
+          "score": 0.0731
+        },
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.0497
+        },
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.037
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_S01_vi",
+      "query": "bên trong nhà thờ tối với mái vòm gothic",
+      "language": "vi",
+      "expected": "S01_nha_tho_toi",
+      "query_ms": 390.8,
+      "top": [
+        {
+          "name": "S01_nha_tho_toi",
+          "score": 0.2577
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.1215
+        },
+        {
+          "name": "c04_palace.jpg",
+          "score": 0.116
+        },
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.0923
+        },
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.0716
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_S02_en",
+      "query": "long palace buildings along a river embankment reflected in the water",
+      "language": "en",
+      "expected": "S02_song_thanh_pho",
+      "query_ms": 343.4,
+      "top": [
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.2247
+        },
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.1983
+        },
+        {
+          "name": "c04_palace.jpg",
+          "score": 0.1351
+        },
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.1316
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.1204
+        }
+      ],
+      "rank": 2
+    },
+    {
+      "id": "Q_S02_vi",
+      "query": "dãy cung điện dài bên bờ sông phản chiếu trên mặt nước",
+      "language": "vi",
+      "expected": "S02_song_thanh_pho",
+      "query_ms": 348.2,
+      "top": [
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.2284
+        },
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.2207
+        },
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.1668
+        },
+        {
+          "name": "c04_palace.jpg",
+          "score": 0.1247
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.1112
+        }
+      ],
+      "rank": 2
+    },
+    {
+      "id": "Q_S03_en",
+      "query": "ancient stone aqueduct bridge with arches over a river",
+      "language": "en",
+      "expected": "S03_cau_da_co",
+      "query_ms": 366.7,
+      "top": [
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.2446
+        },
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.1288
+        },
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.0894
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.0706
+        },
+        {
+          "name": "S01_nha_tho_toi",
+          "score": 0.025
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_S03_vi",
+      "query": "cây cầu đá cổ nhiều vòm bắc qua sông",
+      "language": "vi",
+      "expected": "S03_cau_da_co",
+      "query_ms": 384.2,
+      "top": [
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.2182
+        },
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.1632
+        },
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.1413
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.0949
+        },
+        {
+          "name": "c04_palace.jpg",
+          "score": 0.0898
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_S04_en",
+      "query": "tall sailing ship moored near a fortress with a golden spire",
+      "language": "en",
+      "expected": "S04_thuyen_buom_ground_truth",
+      "query_ms": 372.4,
+      "top": [
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.1283
+        },
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.0998
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.0924
+        },
+        {
+          "name": "c04_palace.jpg",
+          "score": 0.0803
+        },
+        {
+          "name": "c18_rocket.jpg",
+          "score": 0.0634
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_S04_vi",
+      "query": "thuyền buồm cổ neo gần pháo đài có ngọn tháp vàng",
+      "language": "vi",
+      "expected": "S04_thuyen_buom_ground_truth",
+      "query_ms": 398.3,
+      "top": [
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.1612
+        },
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.1406
+        },
+        {
+          "name": "c04_palace.jpg",
+          "score": 0.1354
+        },
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.1098
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.1078
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_c17_en",
+      "query": "a cat",
+      "language": "en",
+      "expected": "c17_cat.jpg",
+      "query_ms": 351.8,
+      "top": [
+        {
+          "name": "c17_cat.jpg",
+          "score": 0.2376
+        },
+        {
+          "name": "c10_graffiti.jpg",
+          "score": 0.1618
+        },
+        {
+          "name": "c13_dog.jpg",
+          "score": 0.1512
+        },
+        {
+          "name": "c02_baboon.jpg",
+          "score": 0.137
+        },
+        {
+          "name": "c01_fruits.jpg",
+          "score": 0.1213
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_c16_vi",
+      "query": "một tách cà phê",
+      "language": "vi",
+      "expected": "c16_coffee.jpg",
+      "query_ms": 352.3,
+      "top": [
+        {
+          "name": "c16_coffee.jpg",
+          "score": 0.239
+        },
+        {
+          "name": "c06_apple.jpg",
+          "score": 0.1095
+        },
+        {
+          "name": "c05_orange.jpg",
+          "score": 0.1043
+        },
+        {
+          "name": "c20_squirrel.jpg",
+          "score": 0.0994
+        },
+        {
+          "name": "c08_candies.jpg",
+          "score": 0.0981
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_ERR_empty",
+      "query": "",
+      "language": "-",
+      "expected": "",
+      "error_code": "empty_query",
+      "message": "Câu mô tả không được để trống."
+    },
+    {
+      "id": "Q_ERR_space",
+      "query": "   ",
+      "language": "-",
+      "expected": "",
+      "error_code": "empty_query",
+      "message": "Câu mô tả không được để trống."
+    },
+    {
+      "id": "Q_lang_ja",
+      "query": "古い石の橋",
+      "language": "ja",
+      "expected": "S03_cau_da_co",
+      "query_ms": 362.6,
+      "top": [
+        {
+          "name": "S03_cau_da_co",
+          "score": 0.1958
+        },
+        {
+          "name": "S04_thuyen_buom_ground_truth",
+          "score": 0.1456
+        },
+        {
+          "name": "c14_street.jpg",
+          "score": 0.1411
+        },
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.1284
+        },
+        {
+          "name": "S01_nha_tho_toi",
+          "score": 0.0966
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "Q_none",
+      "query": "an underwater coral reef with sharks",
+      "language": "en",
+      "expected": "",
+      "query_ms": 366.0,
+      "top": [
+        {
+          "name": "S02_song_thanh_pho",
+          "score": 0.0724
+        },
+        {
+          "name": "c15_cartoon_fish.jpg",
+          "score": 0.069
+        },
+        {
+          "name": "c12_toy_whale.jpg",
+          "score": 0.0314
+        },
+        {
+          "name": "c09_circuit_board.jpg",
+          "score": 0.0255
+        },
+        {
+          "name": "c01_fruits.jpg",
+          "score": 0.0246
+        }
+      ]
+    }
+  ]
+}
