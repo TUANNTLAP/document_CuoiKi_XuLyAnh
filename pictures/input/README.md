@@ -1,6 +1,6 @@
 # Ảnh đầu vào – Đồ án cuối kỳ (Intelligent Media Restoration & Semantic Archiving Studio)
 
-Thư mục này được sinh bởi `../prepare_inputs.py` (chạy lại: `python prepare_inputs.py`, cần numpy, opencv-python và mạng).
+Thư mục này được sinh bởi `python/scripts/prepare_inputs.py` (chạy lại từ thư mục gốc: `python python/scripts/prepare_inputs.py`, cần numpy, opencv-python và mạng).
 Mọi phép làm hỏng ảnh dùng seed cố định (2026) nên chạy lại cho kết quả giống hệt. Ảnh được thu nhỏ về cạnh dài tối đa 1024 px.
 Xem nhanh: `_preview.jpg`. Chi tiết từng file (nguồn, tham số hỏng ảnh): `manifest.json`.
 
@@ -85,5 +85,5 @@ cảnh mong đợi nên nằm trong top-K.
 - **scikit-image v0.21.0 – skimage/data (xem skimage/data/README.txt về giấy phép)** – https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/
 
 Đề cho phép dùng ảnh tự chụp hoặc ảnh được phép sử dụng; nếu nộp kèm bộ ảnh này, ghi rõ nguồn như trên
-(hoặc chỉ nộp script `prepare_inputs.py` như "cách lấy ảnh"). Nên bổ sung 1–2 bộ ảnh tự chụp bằng điện thoại
+(hoặc chỉ nộp script `python/scripts/prepare_inputs.py` như "cách lấy ảnh"). Nên bổ sung 1–2 bộ ảnh tự chụp bằng điện thoại
 (2–3 ảnh lia ngang cùng cảnh, chồng lấp ~40–60%) và đặt theo cùng cấu trúc `scenes/Sxx_<ten>/clean/viewN.jpg`.

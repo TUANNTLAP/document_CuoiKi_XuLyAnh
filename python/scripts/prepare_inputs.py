@@ -3,8 +3,8 @@
 Chuẩn bị bộ ảnh đầu vào cho đồ án cuối kỳ
 "Intelligent Media Restoration & Semantic Archiving Studio".
 
-Chạy:  python prepare_inputs.py          (cần: numpy, opencv-python; có mạng)
-Kết quả: thư mục ./input cạnh script này (xem input/README.md).
+Chạy (từ thư mục gốc):  python python/scripts/prepare_inputs.py          (cần: numpy, opencv-python; có mạng)
+Kết quả: thư mục pictures/input (xem input/README.md).
 
 Ảnh gốc được tải từ các repo công khai (ghi nguồn trong input/manifest.json
 và input/README.md), sau đó script tạo:
@@ -24,7 +24,7 @@ import urllib.request
 import cv2
 import numpy as np
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pictures"))
 OUT = os.path.join(ROOT, "input")
 CACHE = os.path.join(tempfile.gettempdir(), "final_project_raw_images")
 MAX_SIDE = 1024
@@ -356,7 +356,7 @@ def main():
 
 README_TEMPLATE = """# Ảnh đầu vào – Đồ án cuối kỳ (Intelligent Media Restoration & Semantic Archiving Studio)
 
-Thư mục này được sinh bởi `../prepare_inputs.py` (chạy lại: `python prepare_inputs.py`, cần numpy, opencv-python và mạng).
+Thư mục này được sinh bởi `python/scripts/prepare_inputs.py` (chạy lại từ thư mục gốc: `python python/scripts/prepare_inputs.py`, cần numpy, opencv-python và mạng).
 Mọi phép làm hỏng ảnh dùng seed cố định ({seed}) nên chạy lại cho kết quả giống hệt. Ảnh được thu nhỏ về cạnh dài tối đa {max_side} px.
 Xem nhanh: `_preview.jpg`. Chi tiết từng file (nguồn, tham số hỏng ảnh): `manifest.json`.
 
@@ -433,7 +433,7 @@ cảnh mong đợi nên nằm trong top-K.
 {src_rows}
 
 Đề cho phép dùng ảnh tự chụp hoặc ảnh được phép sử dụng; nếu nộp kèm bộ ảnh này, ghi rõ nguồn như trên
-(hoặc chỉ nộp script `prepare_inputs.py` như "cách lấy ảnh"). Nên bổ sung 1–2 bộ ảnh tự chụp bằng điện thoại
+(hoặc chỉ nộp script `python/scripts/prepare_inputs.py` như "cách lấy ảnh"). Nên bổ sung 1–2 bộ ảnh tự chụp bằng điện thoại
 (2–3 ảnh lia ngang cùng cảnh, chồng lấp ~40–60%) và đặt theo cùng cấu trúc `scenes/Sxx_<ten>/clean/viewN.jpg`.
 """
 

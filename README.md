@@ -5,9 +5,32 @@ bước tiếp theo cho TV2/TV3. Phạm vi hiện tại của repository chủ y
 (căn chỉnh và ghép ảnh); chưa có ứng dụng web hoàn chỉnh hay các bước phục hồi,
 xử lý chiều sâu và tìm kiếm đã tích hợp.
 
+
+## Cấu trúc thư mục
+
+```
+document_CuoiKi_XuLyAnh/
+├── README.md                 # tổng quan, trạng thái theo phân công
+├── docs/                     # đề bài (final-project.pdf), kế hoạch (Ke_hoach_do_an_cuoi_ky.xlsx), ghi chú
+├── python/                   # toàn bộ mã nguồn Python
+│   ├── requirements.txt
+│   ├── app/                  # ứng dụng web Flask (app.py, templates/, static/, results/ của từng phiên)
+│   ├── pipeline/             # các bước xử lý ảnh – hiện có stitching.py (bước 1) + README
+│   ├── scripts/              # prepare_inputs.py (sinh bộ ảnh), validate.py (ca kiểm thử TV1)
+│   └── tests/                # pytest: test_stitching.py, test_app.py
+└── pictures/                 # chỉ chứa dữ liệu
+    ├── input/                # bộ ảnh đầu vào (xem input/README.md)
+    ├── output/
+    └── results/              # kết quả minh họa: stitching/, tv1_validation/
+```
+
+Mọi lệnh bên dưới chạy từ **thư mục gốc** repository. Module mới của TV2/TV3
+(phục hồi, depth, tìm kiếm) nên đặt trong `python/pipeline/` và test trong
+`python/tests/`.
+
 ## Trạng thái hiện tại đối chiếu workbook
 
-Workbook tham chiếu: [`Ke_hoach_do_an_cuoi_ky.xlsx`](Ke_hoach_do_an_cuoi_ky.xlsx).
+Workbook tham chiếu: [`docs/Ke_hoach_do_an_cuoi_ky.xlsx`](docs/Ke_hoach_do_an_cuoi_ky.xlsx).
 Đã rà soát workbook ngày 14/12/2026:
 
 | Sheet | Trạng thái đang ghi trong workbook | Bằng chứng trong repository |
@@ -25,7 +48,7 @@ lượt chạy toàn ứng dụng.
 ### Đã có trong module stitching (công việc 5–11)
 
 - Chọn SIFT + BFMatcher L2, Lowe ratio test và RANSAC với homography; lý do
-  chọn và giới hạn được ghi trong [`pictures/README.md`](pictures/README.md).
+  chọn và giới hạn được ghi trong [`python/pipeline/README.md`](python/pipeline/README.md).
 - Tìm/so khớp đặc trưng cho 1–3 ảnh; lọc match và kiểm tra inlier.
 - Warp, blend panorama và tạo `valid_mask`; trả `accepted`/`rejected` cùng lý do.
 - Lưu hình match trước/sau lọc, inlier, `warp_overlay.jpg`, `valid_mask.png` và
@@ -34,12 +57,12 @@ lượt chạy toàn ứng dụng.
   chiếu khác để thử lại; Enter giữ ảnh hiện tại làm ảnh dự phòng.
 - Có chế độ chạy ảnh clean của S1–S4 hàng loạt.
 
-Mã nguồn chính: [`pictures/stitching.py`](pictures/stitching.py). Test tự động
-nằm trong [`pictures/test_stitching.py`](pictures/test_stitching.py).
+Mã nguồn chính: [`python/pipeline/stitching.py`](python/pipeline/stitching.py). Test tự động
+nằm trong [`python/tests/test_stitching.py`](python/tests/test_stitching.py).
 
 ### Kết quả kiểm thử TV1 hiện có
 
-`python -m pytest pictures\test_stitching.py -v` đã chạy **35 tests passed**.
+`python -m pytest python\tests\test_stitching.py -v` đã chạy **35 tests passed**.
 Runner các ca TV1 cũng báo PASS cho:
 
 | Ca | Kết quả đã quan sát |
@@ -49,7 +72,7 @@ Runner các ca TV1 cũng báo PASS cho:
 | KT06 — overlap thấp | `rejected`; overlap 4,5%, thấp hơn ngưỡng 10%. |
 | KT12 — ảnh xám PNG/JPEG | Cả hai bị từ chối với `color_image_required`. |
 
-Report và hình chẩn đoán được tạo bởi [`pictures/validate.py`](pictures/validate.py)
+Report và hình chẩn đoán được tạo bởi [`python/scripts/validate.py`](python/scripts/validate.py)
 tại `pictures/results/tv1_validation/`. Tuy nhiên, các ô KT05/06/12 trong workbook
 vẫn ghi `Chưa chạy` cho đến khi nhóm điền kết quả, cách tiếp tục và ảnh chụp.
 
@@ -110,25 +133,25 @@ Theo sheet “Công việc”, TV3 phụ trách giao diện và tìm kiếm:
 Từ PowerShell tại thư mục gốc:
 
 ```powershell
-python -m pip install -r pictures\requirements.txt
+python -m pip install -r python\requirements.txt
 python -m pip install pytest
 ```
 
 Ghép tất cả ảnh clean S1–S4:
 
 ```powershell
-python pictures\stitching.py --all-clean
+python python\pipeline\stitching.py --all-clean
 ```
 
 Kết quả nằm trong `pictures\results\stitching\S1` đến `S4`. Chạy các ca kiểm thử
 được giao cho TV1 và ghi report:
 
 ```powershell
-python -m pytest pictures\test_stitching.py -v
-python pictures\validate.py
+python -m pytest python\tests\test_stitching.py -v
+python python\scripts\validate.py
 ```
 
 Report KT05/06/12 nằm ở `pictures\results\tv1_validation\report.json`; mỗi ca
 có thêm summary/diagnostics riêng. Chi tiết cách chạy API và dữ liệu mẫu nằm
-trong [`pictures/README.md`](pictures/README.md) và
+trong [`python/pipeline/README.md`](python/pipeline/README.md) và
 [`pictures/input/README.md`](pictures/input/README.md).

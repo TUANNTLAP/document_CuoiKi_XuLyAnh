@@ -5,8 +5,8 @@
 ## Chạy
 
 ```powershell
-python -m pip install -r pictures\requirements.txt flask pytest
-python app\app.py
+python -m pip install -r python\requirements.txt pytest
+python python\app\app.py
 ```
 
 Mở `http://127.0.0.1:5000`.
@@ -20,7 +20,7 @@ Mở `http://127.0.0.1:5000`.
 
 ## Implementation
 
-- Bước 1 dùng trực tiếp `pictures/stitching.py`.
+- Bước 1 dùng trực tiếp `python/pipeline/stitching.py`.
 - Bước 2 baseline là Gaussian + median, phương pháp thứ hai là fast non-local means.
 - Bước 3 dùng pseudo-depth fallback chạy offline. MiDaS/Depth Anything là tùy chọn và không có weights trong repo.
 - Bước 4 hỗ trợ tìm kiếm English + Tiếng Việt theo caption fallback. Có thể thay bằng CLIP/OpenCLIP cùng model image/text encoder; hiện chưa cài model nặng để tránh làm thay đổi môi trường.

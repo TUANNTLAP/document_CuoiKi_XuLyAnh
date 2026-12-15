@@ -16,15 +16,15 @@ import numpy as np
 from flask import Flask, jsonify, render_template, request, send_file, send_from_directory
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]  # thư mục gốc repository
 PICTURES = ROOT / "pictures"
 APP_ROOT = Path(__file__).resolve().parent
 RESULTS_ROOT = APP_ROOT / "results"
 COLLECTION_DIR = PICTURES / "input" / "collection"
 CAPTIONS_CSV = COLLECTION_DIR / "captions.csv"
 
-sys.path.insert(0, str(ROOT))
-from pictures.stitching import StitchingError, load_images, stitch_images
+sys.path.insert(0, str(ROOT / "python"))
+from pipeline.stitching import StitchingError, load_images, stitch_images
 
 
 app = Flask(__name__)

@@ -12,6 +12,8 @@ from typing import Sequence
 import cv2
 import numpy as np
 
+PICTURES = Path(__file__).resolve().parents[2] / "pictures"  # dữ liệu: input/, results/
+
 
 MAX_IMAGES = 3
 MIN_IMAGE_SIDE = 32
@@ -623,7 +625,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path(__file__).resolve().parent / "results" / "stitching",
+        default=PICTURES / "results" / "stitching",
         help="Thư mục lưu ảnh ghép và các hình chẩn đoán.",
     )
     args = parser.parse_args(argv)
@@ -636,7 +638,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.all_clean:
         try:
             batch_results = stitch_clean_scenes(
-                Path(__file__).resolve().parent / "input" / "scenes",
+                PICTURES / "input" / "scenes",
                 args.output_dir,
                 reference_index=args.reference - 1,
             )

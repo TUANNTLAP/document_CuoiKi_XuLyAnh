@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 import pytest
 
-from stitching import (
+from pipeline.stitching import (
     StitchingError,
     _prompt_reference_index,
     _stitch_with_reference_selection,
@@ -14,10 +14,10 @@ from stitching import (
     stitch_clean_scenes,
     stitch_images,
 )
-from validate import run_tv1_validation
+from scripts.validate import run_tv1_validation
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2] / "pictures"
 INPUT = ROOT / "input"
 
 
@@ -203,7 +203,7 @@ def test_rejected_stitch_retries_with_selected_reference(
         assert current_index == 0
         return 1
 
-    monkeypatch.setattr("stitching._prompt_reference_index", select_second_reference)
+    monkeypatch.setattr("pipeline.stitching._prompt_reference_index", select_second_reference)
 
     result = _stitch_with_reference_selection(
         images, image_paths, reference_index=0, interactive=True

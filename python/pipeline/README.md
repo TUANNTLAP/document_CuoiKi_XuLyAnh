@@ -27,14 +27,14 @@ trường hợp này được giữ ở trạng thái `rejected` nếu kiểm tr
 Từ thư mục gốc repository trên Windows:
 
 ```powershell
-python -m pip install -r pictures\requirements.txt
-python pictures\stitching.py pictures\input\scenes\S01_nha_tho_toi\noise\view1.jpg pictures\input\scenes\S01_nha_tho_toi\noise\view2.jpg
+python -m pip install -r python\requirements.txt
+python python\pipeline\stitching.py pictures\input\scenes\S01_nha_tho_toi\noise\view1.jpg pictures\input\scenes\S01_nha_tho_toi\noise\view2.jpg
 ```
 
 Chọn ảnh tham chiếu bằng số thứ tự bắt đầu từ 1 và chọn thư mục lưu kết quả:
 
 ```powershell
-python pictures\stitching.py image1.jpg image2.jpg image3.jpg --reference 1 --output-dir results\stitching
+python python\pipeline\stitching.py image1.jpg image2.jpg image3.jpg --reference 1 --output-dir results\stitching
 ```
 
 Nếu ghép bị từ chối khi chạy trong terminal tương tác, chương trình sẽ cho chọn
@@ -44,7 +44,7 @@ Khi chạy không tương tác, dùng `--reference N` để chỉ định ảnh 
 Ghép hàng loạt tất cả ảnh trong các thư mục `clean` từ S1 đến S4:
 
 ```powershell
-python pictures\stitching.py --all-clean
+python python\pipeline\stitching.py --all-clean
 ```
 
 Mỗi cảnh được lưu riêng trong `pictures/results/stitching/S1/` đến
@@ -66,7 +66,8 @@ lưu), và `2` khi đầu vào không hợp lệ hoặc không ghi được kế
 ## Nối vào pipeline
 
 ```python
-from pictures.stitching import load_images, stitch_images
+# chạy từ thư mục python/ (hoặc thêm python/ vào sys.path)
+from pipeline.stitching import load_images, stitch_images
 
 images, paths = load_images(uploaded_files)
 step1 = stitch_images(images, reference_index=0)
@@ -85,7 +86,7 @@ thứ tự tải lên để backend lưu phiên hoặc tạo bản ghép sạch 
 
 ```powershell
 python -m pip install pytest
-python -m pytest pictures\test_stitching.py
+python -m pytest python\tests\test_stitching.py
 ```
 
 Các kiểm tra bao gồm homography chuẩn S04, mọi biến thể scene có sẵn, các trường
@@ -95,9 +96,9 @@ Chạy riêng các ca kiểm thử được giao cho TV1 (KT05, KT06, KT12) và 
 cùng ảnh chẩn đoán:
 
 ```powershell
-python pictures\validate.py
+python python\scripts\validate.py
 ```
 
 Kết quả nằm trong `pictures/results/tv1_validation/`. Bảng truy vết công việc,
 tiêu chí và ca kiểm thử TV1 nằm trong
-[`README_MAIN.md`](../README_MAIN.md).
+[`README.md`](../../README.md).

@@ -10,7 +10,8 @@ from typing import Sequence
 
 import numpy as np
 
-from stitching import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # thư mục python/
+from pipeline.stitching import (  # noqa: E402
     MIN_OVERLAP_RATIO,
     StitchingError,
     load_images,
@@ -19,7 +20,7 @@ from stitching import (
 )
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2] / "pictures"
 ERROR_CASES = ROOT / "input" / "error_cases"
 DEFAULT_OUTPUT = ROOT / "results" / "tv1_validation"
 
