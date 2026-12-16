@@ -186,6 +186,17 @@ def estimate_depth(image: np.ndarray) -> DepthResult:
 
 
 # --------------------------------------------------------------------------- hiệu ứng
+def _blur(image: np.ndarray, sigma: float) -> np.ndarray:
+    """Làm mờ Gauss; sigma lớn thì thu nhỏ ảnh trước (nhanh hơn nhiều lần, kết quả gần như nhau)."""
+    factor = sigma / 4.0
+    if factor < 2.0:
+        return cv2.GaussianBlur(image, (0, 0), sigma)
+    h, w = image.shape[:2]
+    small = cv2.resize(image, (max(1, int(w / factor)), max(1, int(h / factor))), interpolation=cv2.INTER_AREA)
+    small = cv2.GaussianBlur(small, (0, 0), sigma / factor)
+    return cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
+
+
 def apply_effect(image: np.ndarray, depth: np.ndarray, intensity: float) -> tuple[np.ndarray, np.ndarray]:
     """Làm mờ hậu cảnh kiểu chân dung. Trả về (ảnh hiệu ứng, soft mask 0–255; 255 = hậu cảnh mờ).
 
@@ -199,8 +210,7 @@ def apply_effect(image: np.ndarray, depth: np.ndarray, intensity: float) -> tupl
 
     # Mờ nhiều tầng: sigma tối đa tỉ lệ với kích thước ảnh và cường độ
     sigma_max = intensity * 0.03 * max(image.shape[:2])
-    levels = [cv2.GaussianBlur(image, (0, 0), max(0.5, sigma_max * k)).astype(np.float32)
-              for k in (1 / 3, 2 / 3, 1.0)]
+    levels = [_blur(image, max(0.5, sigma_max * k)).astype(np.float32) for k in (1 / 3, 2 / 3, 1.0)]
     # Hậu cảnh càng xa (depth càng thấp so với ngưỡng) càng mờ nhiều
     distance = np.clip((threshold - depth) / max(threshold, 1e-3), 0.0, 1.0)
     distance = cv2.GaussianBlur(distance.astype(np.float32), (0, 0), 3)

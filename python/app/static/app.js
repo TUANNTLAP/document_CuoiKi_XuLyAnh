@@ -1,166 +1,478 @@
-let currentSession = null;
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-async function loadStatus() {
+let selectedFiles = [];
+let cleanFile = null;
+let state = null;          // kết quả của phiên đang làm
+let running = false;
+
+const SAMPLES = {
+  coffee: { images: ['single/noise/coffee.jpg'], clean: 'single/clean/coffee.jpg' },
+  butterfly: { images: ['single/noise/butterfly.jpg'], clean: 'single/clean/butterfly.jpg' },
+  river: { images: [
+    'scenes/S02_song_thanh_pho/noise/view1.jpg',
+    'scenes/S02_song_thanh_pho/noise/view2.jpg',
+    'scenes/S02_song_thanh_pho/noise/view3.jpg',
+  ] },
+};
+
+/* ---------------- tiện ích ---------------- */
+function setMessage(id, text, kind = '') {
+  const element = $(id);
+  element.textContent = text;
+  element.className = `message ${kind}`;
+}
+
+async function fetchJson(url, options) {
+  let response;
   try {
-    const response = await fetch('/api/status');
-    const data = await response.json();
-    document.getElementById('appStatus').textContent =
-      `Stitch ✓ · Restore ✓ · Depth: ${data.depth} · Search: ${data.search}`;
-    const idx = data.search_index || {};
-    document.getElementById('searchInfo').textContent =
-      `Mô hình: ${idx.model || data.search} · Ngôn ngữ truy vấn: ${data.supported_languages.join(', ')} · ` +
-      `Chỉ mục: ${idx.indexed ?? 0}/${idx.images ?? 0} ảnh (${idx.library_images ?? 0} ảnh từ pipeline)` +
-      (idx.loaded ? ` · ${idx.precision} trên ${idx.device}` : ' · mô hình nạp ở lần tìm đầu tiên');
+    response = await fetch(url, options);
   } catch (_) {
-    document.getElementById('appStatus').textContent = 'Server offline';
+    throw new Error('Mất kết nối tới máy chủ. Kiểm tra cửa sổ đang chạy app.py rồi thử lại.');
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch (_) {
+    throw new Error(`Máy chủ gặp lỗi (HTTP ${response.status}). Xem chi tiết ở cửa sổ đang chạy app.py.`);
+  }
+  if (!response.ok) throw new Error(data.error?.message || `Lỗi HTTP ${response.status}`);
+  return data;
+}
+
+function figure(url, label, extra = '') {
+  return `<figure class="${extra}"><img src="${url}" alt="${esc(label)}"><figcaption>${esc(label)}</figcaption></figure>`;
+}
+
+/* ---------------- trạng thái máy chủ ---------------- */
+async function loadStatus() {
+  const badge = $('appStatus');
+  try {
+    const [data, warm] = await Promise.all([fetchJson('/api/status'), fetchJson('/api/progress/status')]);
+    badge.textContent = warm.warming ? 'Đang nạp mô hình…' : 'Sẵn sàng';
+    badge.className = `status ${warm.warming ? 'loading' : 'ready'}`;
+    badge.title = `Chiều sâu: ${data.depth} · Tìm kiếm: ${data.search}`;
+    const idx = data.search_index || {};
+    $('searchInfo').textContent =
+      `Mô hình ${idx.model || data.search} · ${idx.indexed ?? 0}/${idx.images ?? 0} ảnh đã lập chỉ mục ` +
+      `(${idx.library_images ?? 0} ảnh từ các lượt xử lý)`;
+    if (warm.warming) setTimeout(loadStatus, 3000);
+  } catch (_) {
+    badge.textContent = 'Không kết nối được máy chủ';
+    badge.className = 'status offline';
+    setTimeout(loadStatus, 5000);
   }
 }
 
-function card(url, label, extraClass = '') {
-  return `<div class="image-card ${extraClass}"><img src="${url}" alt="${label}"><span>${label}</span></div>`;
+/* ---------------- chọn ảnh ---------------- */
+function resetResults() {
+  state = null;
+  effectPending = null;
+  $('results').hidden = true;
+  $('rejectedChoice').hidden = true;
+  $('emptyState').hidden = false;
 }
 
-document.getElementById('runPipeline').addEventListener('click', async () => {
-  const files = document.getElementById('images').files;
-  if (!files.length) {
-    document.getElementById('pipelineMessage').textContent = 'Hãy chọn ít nhất một ảnh.';
-    return;
-  }
-  if (files.length > 3) {
-    document.getElementById('pipelineMessage').textContent = 'Chỉ hỗ trợ từ 1 đến 3 ảnh.';
-    return;
-  }
+function showSelection() {
+  $('thumbs').querySelectorAll('img').forEach(img => URL.revokeObjectURL(img.src));
+  $('thumbs').innerHTML = selectedFiles.map((file, i) =>
+    `<img src="${URL.createObjectURL(file)}" alt="Ảnh ${i + 1}" title="${esc(file.name)}">`).join('');
+  $('reference').innerHTML = (selectedFiles.length ? selectedFiles : [null])
+    .map((_, i) => `<option value="${i + 1}">Ảnh ${i + 1}</option>`).join('');
+  $('cleanInfo').textContent = cleanFile ? `Có ảnh sạch để đo PSNR/SSIM: ${cleanFile.name}` : '';
+  updateButtons();
+}
 
+function chooseImages(files) {
+  if (running) return;
+  const images = [...files].filter(file => file.type.startsWith('image/'));
+  if (images.length > 3) {
+    setMessage('pipelineMessage', 'Chỉ chọn tối đa 3 ảnh.', 'error');
+    return;
+  }
+  if (!images.length) {
+    setMessage('pipelineMessage', 'File đã chọn không phải ảnh JPG hoặc PNG.', 'error');
+    return;
+  }
+  selectedFiles = images;
+  cleanFile = null;               // ảnh sạch cũ không còn đúng với ảnh mới
+  resetResults();
+  $('clean').value = '';
+  setMessage('pipelineMessage', '');
+  showSelection();
+}
+
+$('images').addEventListener('change', event => {
+  if (event.target.files.length) chooseImages(event.target.files);
+  event.target.value = '';
+});
+$('clean').addEventListener('change', event => {
+  cleanFile = event.target.files[0] || null;
+  showSelection();
+});
+
+const dropzone = $('dropzone');
+['dragenter', 'dragover'].forEach(type => dropzone.addEventListener(type, event => {
+  event.preventDefault();
+  dropzone.classList.add('drag');
+}));
+['dragleave', 'drop'].forEach(type => dropzone.addEventListener(type, event => {
+  event.preventDefault();
+  dropzone.classList.remove('drag');
+}));
+dropzone.addEventListener('drop', event => chooseImages(event.dataTransfer.files));
+window.addEventListener('dragover', event => event.preventDefault());
+window.addEventListener('drop', event => event.preventDefault());
+
+async function sampleFile(path) {
+  const response = await fetch(`/api/samples/${path}`);
+  if (!response.ok) throw new Error(`Không tìm thấy ảnh mẫu ${path}`);
+  const blob = await response.blob();
+  return new File([blob], path.split('/').pop(), { type: 'image/jpeg' });
+}
+
+document.querySelectorAll('[data-sample]').forEach(button => button.addEventListener('click', async () => {
+  if (running) return;
+  const sample = SAMPLES[button.dataset.sample];
+  try {
+    const files = await Promise.all(sample.images.map(sampleFile));
+    const clean = sample.clean ? await sampleFile(sample.clean) : null;
+    if (running) return;
+    selectedFiles = files;
+    cleanFile = clean;
+    resetResults();
+    $('clean').value = '';
+    setMessage('pipelineMessage', 'Đã chọn ảnh mẫu. Bây giờ chạy cả 4 bước hoặc từng chức năng.', 'ok');
+    showSelection();
+  } catch (error) {
+    setMessage('pipelineMessage', error.message, 'error');
+  }
+}));
+
+function showMetrics(restoration) {
+  const metric = restoration.metrics || {};
+  if (metric.error) {
+    $('metrics').innerHTML = `<p class="message warn">Không đo được PSNR/SSIM: ${esc(metric.error)}</p>`;
+    return;
+  }
+  if (!metric.enhanced) {
+    $('metrics').innerHTML = '<p class="note">Thêm ảnh sạch (mục Tùy chọn nâng cao) để đo PSNR/SSIM.</p>';
+    return;
+  }
+  const row = (label, value, extra = '') =>
+    `<tr class="${extra}"><td>${esc(label)}</td><td>${Number(value.psnr).toFixed(2)} dB</td><td>${Number(value.ssim).toFixed(3)}</td></tr>`;
+  $('metrics').innerHTML =
+    '<table><tr><th>So với ảnh sạch</th><th>PSNR</th><th>SSIM</th></tr>' +
+    row(`Baseline (${restoration.baseline})`, metric.baseline) +
+    row(restoration.enhanced, metric.enhanced, 'best') + '</table>';
+}
+
+/* ---------------- chạy pipeline: từng bước hoặc cả lượt ---------------- */
+const STEP_NAMES = { stitch: 'Ghép ảnh', restore: 'Phục hồi ảnh', depth: 'Chiều sâu', index: 'Lưu thư viện' };
+const mode = () => document.querySelector('[name=mode]:checked').value;
+
+function canRun(step) {
+  const count = selectedFiles.length;
+  if (step === 'stitch') return count >= 2;
+  if (step === 'restore') return Boolean(state) || count === 1;
+  if (step === 'depth') return Boolean(state) || count === 1;
+  return Boolean(state?.done.includes('restore')) && !state.done.includes('index');
+}
+
+function updateButtons() {
+  $('runPipeline').disabled = running || !selectedFiles.length;
+  document.querySelectorAll('[data-run]').forEach(button => {
+    button.disabled = running || !canRun(button.dataset.run);
+  });
+  $('continueReference').disabled = running;
+  document.querySelectorAll('[data-sample], #images, #clean, #reference, #crop, [name=mode]')
+    .forEach(element => { element.disabled = running; });
+  $('dropzone').classList.toggle('locked', running);
+}
+
+document.querySelectorAll('[name=mode]').forEach(radio => radio.addEventListener('change', () => {
+  $('runPipeline').hidden = mode() !== 'all';
+  $('stepButtons').hidden = mode() !== 'step';
+}));
+
+async function callStep(step) {
   const form = new FormData();
-  [...files].forEach(file => form.append('images', file));
-  form.append('reference', document.getElementById('reference').value);
-  form.append('intensity', document.getElementById('intensity').value);
-  form.append('index_effect', document.getElementById('indexEffect').checked ? '1' : '0');
-  const clean = document.getElementById('clean').files[0];
-  if (clean) form.append('clean', clean);
-
-  document.getElementById('pipelineMessage').textContent = 'Đang xử lý pipeline...';
-  const response = await fetch('/api/pipeline', { method:'POST', body:form });
-  const data = await response.json();
-  if (!response.ok) {
-    document.getElementById('pipelineMessage').textContent =
-      `Lỗi [${data.error.code}]: ${data.error.message}`;
-    document.getElementById('stitchBadge').textContent = 'Lỗi';
-    return;
-  }
-
-  currentSession = data.session;
-  document.getElementById('stitchBadge').textContent = data.stitch_status;
-  document.getElementById('pipelineMessage').textContent = data.stitch_message;
-  document.getElementById('stitchImages').innerHTML =
-    card(data.images.panorama, 'Panorama') +
-    card(data.images.warp_overlay, 'Warp overlay') +
-    card(data.images.valid_mask, 'Valid mask');
-  document.getElementById('restorationImages').innerHTML =
-    card(data.images.restored_baseline, 'Baseline') +
-    card(data.images.restored, `Enhanced · ${String(data.restoration.enhanced).split(' (')[0]}`);
-
-  const box = data.restoration.crop_box || [];
-  document.getElementById('compareImages').innerHTML =
-    card(data.images.compare_crops,
-         `Cùng một vùng ${box[2] || ''}×${box[2] || ''} px phóng to: ảnh hỏng · baseline · enhanced` +
-         (data.images.diff_restored ? ' · ảnh sạch' : ''), 'wide') +
-    (data.images.diff_baseline ? card(data.images.diff_baseline, 'Sai khác so với ảnh sạch: baseline (tối = tốt)') : '') +
-    (data.images.diff_restored ? card(data.images.diff_restored, 'Sai khác so với ảnh sạch: enhanced (tối = tốt)') : '');
-  document.getElementById('compareNote').textContent = data.restoration.clean_note || '';
-
-  const metric = data.restoration.metrics;
-  document.getElementById('metrics').textContent =
-    metric.error ? `Không đo được: ${metric.error}` :
-    Object.keys(metric).length ? JSON.stringify(metric, null, 2) :
-    'Chưa có ảnh sạch; tải ảnh sạch để tính PSNR/SSIM.';
-
-  document.getElementById('depthImages').innerHTML =
-    card(data.images.depth_map, 'Depth map') +
-    card(data.images.effect, 'Depth effect') +
-    card(data.images.foreground_mask, 'Soft foreground') +
-    card(data.images.object_edges, 'Object edges');
-
-  document.getElementById('exportLink').href = `/api/export/${currentSession}`;
-  document.getElementById('exportLink').textContent = 'Tải ZIP kết quả';
-
-  const idx = data.search_index || {};
-  document.getElementById('libraryMessage').textContent = idx.error
-    ? `Chưa thêm được vào chỉ mục [${idx.error.code}]: ${idx.error.message}`
-    : idx.message || `Đã thêm ${(idx.added || []).length} ảnh của phiên vào chỉ mục tìm kiếm.`;
-  loadStatus();
-});
-
-document.getElementById('intensity').addEventListener('input', event => {
-  document.getElementById('intensityValue').textContent = `${event.target.value}%`;
-});
-
-document.getElementById('intensity').addEventListener('change', async event => {
-  if (!currentSession) return;
-  const response = await fetch('/api/effect', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({session:currentSession, intensity:Number(event.target.value)})
-  });
-  if (!response.ok) return;
-  const data = await response.json();
-  document.getElementById('depthImages').innerHTML =
-    card(document.querySelector('#depthImages img')?.src || '', 'Depth map') +
-    card(`${data.effect}?v=${Date.now()}`, 'Depth effect') +
-    card(document.querySelectorAll('#depthImages img')[2]?.src || '', 'Soft foreground') +
-    card(document.querySelectorAll('#depthImages img')[3]?.src || '', 'Object edges');
-});
-
-async function runSearch() {
-  const query = document.getElementById('query').value.trim();
-  document.getElementById('searchMessage').textContent = 'Đang tìm (lần đầu cần nạp mô hình, có thể mất vài chục giây)...';
-  const response = await fetch('/api/search', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({query, top_k:Number(document.getElementById('topK').value)})
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    document.getElementById('searchMessage').textContent =
-      `Lỗi [${data.error.code}]: ${data.error.message}`;
-    document.getElementById('searchResults').innerHTML = '';
-    return;
-  }
-  document.getElementById('searchMessage').textContent =
-    data.results.length ? `${data.method} · điểm = độ tương đồng cosine giữa ảnh và câu mô tả`
-                        : 'Chỉ mục chưa có ảnh nào.';
-  document.getElementById('searchResults').innerHTML = data.results.map((item, rank) => {
-    const title = item.origin === 'library'
-      ? `Ảnh ${item.kind === 'effect' ? 'hiệu ứng' : 'đã phục hồi'} · phiên ${String(item.session || '').slice(0, 8)}`
-      : (item.caption_vi || item.file);
-    return `<article class="search-card">
-      <img src="${item.url}" alt="${title}">
-      <b>#${rank + 1} · ${title}</b>
-      <span>điểm ${Number(item.score).toFixed(3)}</span>
-      <span class="origin">${item.origin === 'library' ? 'từ pipeline' : 'bộ sưu tập'} · ${item.file}</span>
-    </article>`;
-  }).join('');
-  loadStatus();
+  const fresh = step === 'stitch' || !state;
+  if (fresh) selectedFiles.forEach(file => form.append('images', file));
+  else form.append('session', state.session);
+  form.append('steps', step);
+  form.append('reference', $('reference').value);
+  form.append('crop', $('crop').checked ? '1' : '0');
+  form.append('intensity', $('intensity').value);
+  form.append('index_effect', $('indexEffect').checked ? '1' : '0');
+  if (step === 'restore' && cleanFile) form.append('clean', cleanFile);
+  state = await fetchJson('/api/pipeline', { method: 'POST', body: form });
 }
 
-document.getElementById('searchButton').addEventListener('click', runSearch);
+function showStages(steps, current) {
+  document.querySelectorAll('#stages li').forEach(item => {
+    const name = item.dataset.stage;
+    const index = steps.indexOf(name);
+    item.className = index < 0 ? 'skip' : index < current ? 'done' : index === current ? 'active' : '';
+  });
+}
 
-document.getElementById('importLibrary').addEventListener('change', async event => {
+async function runSteps(steps) {
+  if (running) return;
+  running = true;
+  updateButtons();
+  setMessage('pipelineMessage', '');
+  $('rejectedChoice').hidden = true;
+  $('emptyState').hidden = true;
+  $('progress').hidden = false;
+  if (!state || steps[0] === 'stitch') $('results').hidden = true;
+  $('progress').scrollIntoView({ block: 'nearest' });
+
+  const started = Date.now();
+  const elapsed = () => {
+    const seconds = Math.floor((Date.now() - started) / 1000);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  };
+  let current = steps[0];
+  const clock = setInterval(() => { $('timer').textContent = elapsed(); }, 500);
+  const poll = setInterval(async () => {
+    try {
+      const { warming } = await fetchJson('/api/progress/status');
+      if (running) {
+        $('progressTitle').textContent = warming
+          ? 'Đang nạp mô hình (1–2 phút, chỉ sau khi mở app)…' : `Đang chạy: ${STEP_NAMES[current]}…`;
+      }
+    } catch (_) { /* lỗi kết nối được báo ở yêu cầu chính */ }
+  }, 1500);
+  $('timer').textContent = '0:00';
+
+  try {
+    for (let i = 0; i < steps.length; i += 1) {
+      current = steps[i];
+      $('progressTitle').textContent = `Đang chạy: ${STEP_NAMES[current]}…`;
+      showStages(steps, i);
+      await callStep(current);
+      render(current);
+      if (current === 'stitch' && state.stitch_status === 'rejected' && steps.length > 1) {
+        $('rejectedChoice').hidden = false;
+        setMessage('pipelineMessage', 'Đã dừng sau bước ghép ảnh.', 'warn');
+        return;
+      }
+    }
+    setMessage('pipelineMessage', `Xong sau ${elapsed()}.`, 'ok');
+  } catch (error) {
+    setMessage('pipelineMessage', error.message, 'error');
+    if (!state) $('emptyState').hidden = false;
+  } finally {
+    running = false;
+    clearInterval(clock);
+    clearInterval(poll);
+    $('progress').hidden = true;
+    updateButtons();
+    loadStatus();
+  }
+}
+
+$('runPipeline').addEventListener('click', () => {
+  state = null;
+  const steps = ['restore', 'depth', 'index'];
+  runSteps(selectedFiles.length > 1 ? ['stitch', ...steps] : steps);
+});
+$('continueReference').addEventListener('click', () => runSteps(['restore', 'depth', 'index']));
+document.querySelectorAll('[data-run]').forEach(button =>
+  button.addEventListener('click', () => runSteps([button.dataset.run])));
+
+/* ---------------- hiển thị kết quả ---------------- */
+function renderStitch() {
+  const images = state.images;
+  const done = state.done.includes('stitch');
+  const badge = $('stitchBadge');
+  badge.textContent = done ? (state.stitch_status === 'accepted' ? 'Đạt' : 'Không ghép được') : '';
+  badge.className = `badge ${done ? state.stitch_status : ''}`;
+  if (!done) return;
+  $('stitchMessage').textContent = state.stitch_message;
+  $('stitchImages').innerHTML =
+    figure(images.panorama, 'Ảnh sau ghép (đầu vào của bước 2)', 'wide') +
+    figure(images.warp_overlay, 'Chồng ảnh sau khi biến đổi (warp)') +
+    figure(images.valid_mask, 'Vùng pixel hợp lệ');
+  $('pairList').innerHTML = (state.stitch.pairs || []).map((pair, i) => {
+    const urls = state.pair_images[i];
+    return `<div class="pair"><h3>Cặp ảnh ${pair.source_index + 1} ↔ ${pair.reference_index + 1}</h3>
+      <p class="note">${pair.matches_before_filtering} cặp điểm ban đầu → ${pair.matches_after_ratio_test} sau ratio test →
+      ${pair.inliers} inlier (${(pair.inlier_ratio * 100).toFixed(0)}%), chồng lấp ${(pair.overlap_ratio * 100).toFixed(0)}%.
+      ${pair.accepted ? '' : esc(pair.reason)}</p>
+      <div class="gallery">` +
+      figure(urls.matches_before_filtering, 'Cặp điểm trước khi lọc') +
+      figure(urls.matches_after_ratio_test, 'Sau ratio test') +
+      figure(urls.matches_inliers, 'Inlier được giữ lại') +
+      '</div></div>';
+  }).join('');
+}
+
+function renderRestore() {
+  const images = state.images;
+  $('beforeImage').src = images.panorama;
+  $('afterImage').src = images.restored;
+  setSplit(50);
+  showMetrics(state.restoration);
+  const size = state.restoration.crop_box?.[2];
+  $('compareImages').innerHTML =
+    figure(images.compare_crops,
+      `Cùng một vùng ${size}×${size} px: ảnh đầu vào · baseline · sau phục hồi` +
+      (images.diff_restored ? ' · ảnh sạch' : ''), 'wide') +
+    (images.diff_baseline ? figure(images.diff_baseline, 'Sai khác so với ảnh sạch – baseline (càng tối càng tốt)') : '') +
+    (images.diff_restored ? figure(images.diff_restored, 'Sai khác so với ảnh sạch – sau phục hồi (càng tối càng tốt)') : '');
+  $('compareNote').textContent = state.restoration.clean_note || '';
+}
+
+function renderDepth() {
+  const images = state.images;
+  const fresh = `?v=${Date.now()}`;
+  $('effectImage').src = $('intensity').value === '0' ? images.restored : images.effect + fresh;
+  $('depthImages').innerHTML =
+    figure(images.depth_map + fresh, 'Bản đồ độ sâu (sáng = gần)') +
+    figure(images.foreground_mask + fresh, 'Vùng chọn tiền cảnh') +
+    figure(images.object_edges + fresh, 'Biên đối tượng');
+}
+
+function render(step) {
+  $('results').hidden = false;
+  renderStitch();
+  if (step === 'restore') renderRestore();
+  if (step === 'depth') renderDepth();
+  const available = { 'tab-stitch': 'stitch', 'tab-restore': 'restore', 'tab-depth': 'depth' };
+  document.querySelectorAll('[role=tab]').forEach(tab => {
+    tab.disabled = !state.done.includes(available[tab.dataset.tab]);
+  });
+  if (step !== 'index') openTab(`tab-${step}`);
+  $('exportLink').href = `/api/export/${state.session}`;
+  if (step === 'index') {
+    const idx = state.search_index || {};
+    setMessage('libraryMessage', idx.error
+      ? `Chưa thêm được ảnh vào thư viện: ${idx.error.message}`
+      : idx.message || `Đã thêm ${(idx.added || []).length} ảnh vào thư viện tìm kiếm.`, idx.error ? 'error' : '');
+  }
+}
+
+/* ---------------- kết quả: tab, so sánh, hiệu ứng, phóng to ---------------- */
+function openTab(id) {
+  document.querySelectorAll('[role=tab]').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.tab === id);
+    tab.setAttribute('aria-selected', tab.dataset.tab === id);
+  });
+  document.querySelectorAll('.tab').forEach(panel => panel.classList.toggle('active', panel.id === id));
+}
+document.querySelectorAll('[role=tab]').forEach(tab => tab.addEventListener('click', () => openTab(tab.dataset.tab)));
+
+function setSplit(value) {
+  $('compareRange').value = value;
+  $('beforeImage').style.clipPath = `inset(0 ${100 - value}% 0 0)`;
+  $('divider').style.left = `${value}%`;
+}
+$('compareRange').addEventListener('input', event => setSplit(Number(event.target.value)));
+
+/* Thanh trượt: mỗi lúc chỉ một yêu cầu, chỉ hiện kết quả của giá trị mới nhất
+   (trước đây kết quả mức cao về muộn đè lên mức 0%). */
+let effectPending = null;
+let effectBusy = false;
+
+async function applyIntensity() {
+  if (effectBusy) return;
+  effectBusy = true;
+  try {
+    while (effectPending !== null) {
+      const value = effectPending;
+      effectPending = null;
+      $('effectStatus').textContent = 'Đang cập nhật…';
+      const data = await fetchJson('/api/effect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session: state.session, intensity: value }),
+      });
+      if (effectPending === null && Number($('intensity').value) === value) {
+        $('effectImage').src = value === 0 ? state.images.restored : `${data.effect}?v=${Date.now()}`;
+      }
+    }
+  } catch (error) {
+    setMessage('pipelineMessage', error.message, 'error');
+  } finally {
+    effectBusy = false;
+    $('effectStatus').textContent = '';
+  }
+}
+
+$('intensity').addEventListener('input', event => {
+  $('intensityValue').textContent = `${event.target.value}%`;
+  // 0% = không hiệu ứng: hiện ngay ảnh đã phục hồi, không cần chờ máy chủ
+  if (event.target.value === '0' && state?.images.restored) $('effectImage').src = state.images.restored;
+});
+$('intensity').addEventListener('change', event => {
+  if (!state?.done.includes('depth')) return;
+  effectPending = Number(event.target.value);
+  applyIntensity();
+});
+
+const lightbox = $('lightbox');
+document.addEventListener('click', event => {
+  const image = event.target.closest('.gallery img, .hero img, .search-card img');
+  if (!image) return;
+  lightbox.querySelector('img').src = image.src;
+  lightbox.querySelector('p').textContent = `${image.alt} — bấm để đóng`;
+  lightbox.showModal();
+});
+lightbox.addEventListener('click', () => lightbox.close());
+
+/* ---------------- tìm kiếm & thư viện ---------------- */
+async function runSearch() {
+  const query = $('query').value.trim();
+  const button = $('searchButton');
+  if (button.disabled) return;
+  button.disabled = true;
+  setMessage('searchMessage', 'Đang tìm… (lần đầu cần nạp mô hình, có thể mất vài chục giây)');
+  try {
+    const data = await fetchJson('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, top_k: Number($('topK').value) }),
+    });
+    setMessage('searchMessage', data.results.length
+      ? 'Điểm càng cao thì ảnh càng khớp với câu mô tả.' : 'Thư viện chưa có ảnh nào.');
+    $('searchResults').innerHTML = data.results.map((item, rank) => {
+      const title = item.origin === 'library'
+        ? `Ảnh ${item.kind === 'effect' ? 'hiệu ứng' : 'đã phục hồi'} của bạn`
+        : (item.caption_vi || item.file);
+      return `<article class="search-card">
+        <img src="${item.url}" alt="${esc(title)}">
+        <div><b>#${rank + 1} · ${esc(title)}</b>
+        <span>điểm ${Number(item.score).toFixed(3)} · ${esc(item.file)}</span></div>
+      </article>`;
+    }).join('');
+    loadStatus();
+  } catch (error) {
+    $('searchResults').innerHTML = '';
+    setMessage('searchMessage', error.message, 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+$('searchButton').addEventListener('click', runSearch);
+$('query').addEventListener('keydown', event => { if (event.key === 'Enter') runSearch(); });
+
+$('importLibrary').addEventListener('change', async event => {
   const file = event.target.files[0];
   if (!file) return;
   const form = new FormData();
   form.append('archive', file);
-  document.getElementById('libraryMessage').textContent = 'Đang nhập bộ sưu tập...';
-  const response = await fetch('/api/library/import', { method:'POST', body:form });
-  const data = await response.json();
-  document.getElementById('libraryMessage').textContent = response.ok
-    ? `Đã nhập ${data.added_images} ảnh; chỉ mục có ${data.indexed}/${data.images} ảnh.`
-    : `Lỗi [${data.error.code}]: ${data.error.message}`;
+  setMessage('libraryMessage', 'Đang nhập thư viện…');
+  try {
+    const data = await fetchJson('/api/library/import', { method: 'POST', body: form });
+    setMessage('libraryMessage', `Đã nhập ${data.added_images} ảnh; chỉ mục có ${data.indexed}/${data.images} ảnh.`, 'ok');
+    loadStatus();
+  } catch (error) {
+    setMessage('libraryMessage', error.message, 'error');
+  }
   event.target.value = '';
-  loadStatus();
-});
-document.getElementById('query').addEventListener('keydown', event => {
-  if (event.key === 'Enter') runSearch();
 });
 
+showSelection();
 loadStatus();

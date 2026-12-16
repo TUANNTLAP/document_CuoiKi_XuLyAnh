@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import io
+import re
+import sys
 from pathlib import Path
 
 import cv2
@@ -153,3 +155,61 @@ def test_pipeline_skips_diff_when_clean_has_other_aspect_ratio(monkeypatch):
     assert "compare_crops" in payload["images"]
     assert "diff_restored" not in payload["images"] and "diff_baseline" not in payload["images"]
     assert payload["restoration"]["clean_note"]
+
+
+def test_pipeline_refuses_a_second_run_while_busy():
+    """Bấm chạy nhiều lần không được tạo nhiều lượt chạy chồng nhau (nguyên nhân app "bị treo")."""
+    server = sys.modules["app.app"]
+    assert server.USER_SLOT.acquire(blocking=False)
+    try:
+        response = app.test_client().post("/api/pipeline", data={}, content_type="multipart/form-data")
+    finally:
+        server.USER_SLOT.release()
+    assert response.status_code == 429
+    assert response.get_json()["error"]["code"] == "busy"
+
+
+def test_sample_and_progress_routes():
+    client = app.test_client()
+    assert client.get("/api/samples/single/noise/coffee.jpg").status_code == 200
+    assert client.get("/api/samples/../../README.md").status_code == 404
+    assert client.get("/api/progress/khong-co").get_json()["stage"] is None
+
+
+def test_every_sample_button_points_to_an_existing_image():
+    script = (ROOT / "python" / "app" / "static" / "app.js").read_text(encoding="utf-8")
+    paths = re.findall(r"'((?:single|scenes)/[^']+\.jpg)'", script)
+    assert len(paths) == 7
+    client = app.test_client()
+    for path in paths:
+        assert client.get(f"/api/samples/{path}").status_code == 200, path
+
+
+def test_steps_can_run_one_by_one_on_the_same_session(monkeypatch):
+    """Đề yêu cầu xem kết quả từng bước: chạy riêng từng bước, bước sau dùng đầu ra bước trước."""
+    monkeypatch.setenv("RESTORATION_BACKEND", "nlm")
+    monkeypatch.setenv("DEPTH_BACKEND", "pseudo")
+    client = app.test_client()
+    image = _encode(ROOT / "pictures" / "input" / "single" / "noise" / "coffee.jpg")
+
+    def run(**data):
+        return client.post("/api/pipeline", content_type="multipart/form-data", data=data)
+
+    first = run(images=(io.BytesIO(image), "a.jpg"), steps="restore").get_json()
+    assert first["done"] == ["restore"] and "depth_map" not in first["images"]
+    second = run(session=first["session"], steps="depth").get_json()
+    assert second["done"] == ["restore", "depth"] and second["images"]["effect"]
+    third = run(session=first["session"], steps="index").get_json()
+    assert third["done"][-1] == "index" and len(third["search_index"]["added"]) == 1
+    again = run(session=first["session"], steps="index").get_json()
+    assert again["search_index"] == third["search_index"]
+
+
+def test_single_step_input_errors():
+    client = app.test_client()
+    bad = client.post("/api/pipeline", content_type="multipart/form-data",
+                      data={"session": "../x", "steps": "depth"})
+    assert bad.status_code == 404
+    two = client.post("/api/pipeline", content_type="multipart/form-data", data={
+        "steps": "restore", "images": [(io.BytesIO(b"a"), "a.jpg"), (io.BytesIO(b"b"), "b.jpg")]})
+    assert two.get_json()["error"]["code"] == "invalid_image_count"

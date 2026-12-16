@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import shutil
 import sys
+import threading
 import uuid
 import zipfile
 from pathlib import Path
@@ -22,7 +24,7 @@ APP_ROOT = Path(__file__).resolve().parent
 RESULTS_ROOT = APP_ROOT / "results"
 sys.path.insert(0, str(APP_ROOT.parent))  # thư mục python/
 
-from pipeline import depth, restoration, retrieval  # noqa: E402
+from pipeline import cropping, depth, restoration, retrieval  # noqa: E402
 from pipeline.errors import PipelineError  # noqa: E402
 from pipeline.paths import COLLECTION_DIR  # noqa: E402
 from pipeline.stitching import StitchingError, stitch_images  # noqa: E402
@@ -31,6 +33,44 @@ USER_ERRORS = (PipelineError, StitchingError)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 80 * 1024 * 1024
+
+USER_SLOT = threading.Lock()      # chỉ một lượt pipeline của người dùng tại một thời điểm
+COMPUTE_LOCK = threading.Lock()   # pipeline và việc nạp mô hình lúc khởi động không chạy chồng nhau
+MODELS_READY = threading.Event()
+MODELS_READY.set()
+PROGRESS: dict[str, int] = {}     # job id -> bước đang chạy (0 chờ, 1..4)
+SAMPLES_ROOT = APP_ROOT.parents[1] / "pictures" / "input"
+
+
+def set_stage(job: str, stage: int) -> None:
+    if job:
+        PROGRESS[job] = stage
+
+
+def warm_up() -> None:
+    """Nạp sẵn mô hình bước 2–4 khi mở app để lượt chạy đầu không phải chờ thêm."""
+    def load_restoration_and_depth():
+        sample = np.full((64, 64, 3), 128, np.uint8)
+        depth.estimate_depth(restoration.restore(sample)["restored"])
+
+    def load_search():
+        retrieval.get_index().encoder.encode_texts(["warm up"])
+
+    try:
+        with COMPUTE_LOCK:
+            for load in (load_restoration_and_depth, load_search):
+                try:
+                    load()
+                except Exception as error:  # thiếu mô hình: pipeline sẽ báo lỗi rõ ràng khi chạy
+                    print(f"Chưa nạp sẵn được mô hình: {error}")
+    finally:
+        MODELS_READY.set()
+        print("Sẵn sàng: http://127.0.0.1:5000", flush=True)
+
+
+@app.get("/api/samples/<path:filename>")
+def sample_image(filename: str):
+    return send_from_directory(SAMPLES_ROOT, filename)
 
 
 # ----------------------------------------------------------------- tiện ích I/O (không phải thuật toán)
@@ -121,118 +161,196 @@ def collection_image(filename: str):
     return send_from_directory(COLLECTION_DIR, filename)
 
 
+@app.get("/api/progress/<job>")
+def progress(job: str):
+    return jsonify({"stage": PROGRESS.get(job), "warming": not MODELS_READY.is_set()})
+
+
 @app.post("/api/pipeline")
 def pipeline():
-    files = request.files.getlist("images")
-    if not 1 <= len(files) <= 3:
-        return error_response("invalid_image_count", "Cần tải từ 1 đến 3 ảnh.")
-
-    session = new_session_dir()
+    # Mỗi lúc chỉ xử lý một lượt: nhiều lượt chạy chồng trên CPU chậm hơn hàng chục lần (trông như treo).
+    if not USER_SLOT.acquire(blocking=False):
+        return error_response("busy", "Máy đang xử lý lượt trước. Vui lòng đợi lượt đó xong rồi chạy lại.", 429)
+    job = request.form.get("job", "")[:64]
     try:
-        # Đọc ảnh tải lên
-        uploads: list[np.ndarray] = []
-        for index, file_storage in enumerate(files):
-            image = decode_upload(file_storage)
-            write_image(session / f"upload_{index + 1}.jpg", image)
-            uploads.append(image)
+        set_stage(job, 0)  # chờ nạp mô hình (nếu đang khởi động)
+        with COMPUTE_LOCK:
+            return run_pipeline(job)
+    finally:
+        PROGRESS.pop(job, None)
+        USER_SLOT.release()
 
-        # Bước 1 – căn chỉnh & hợp nhất (TV1)
-        reference_index = max(0, min(len(uploads) - 1, int(request.form.get("reference", "1")) - 1))
-        stitch = stitch_images(uploads, reference_index=reference_index)
-        write_image(session / "panorama.jpg", stitch.panorama)
-        write_image(session / "warp_overlay.jpg", stitch.warp_overlay)
-        write_image(session / "valid_mask.png", stitch.valid_mask)
-        stitch_metadata = stitch.to_dict()
-        (session / "stitch_summary.json").write_text(
-            json.dumps(stitch_metadata, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        for pair in stitch.pairs:
-            pair_dir = session / f"pair_{pair.source_index + 1}_vs_{pair.reference_index + 1}"
-            for name, visualization in pair.visualizations.items():
-                write_image(pair_dir / f"{name}.jpg", visualization)
-        # Nếu rejected, panorama là ảnh tham chiếu (fallback) – vẫn đi tiếp các bước sau.
-        base_image = stitch.panorama
 
-        # Bước 2 – phục hồi (TV2)
-        restored_outputs = restoration.restore(base_image)
-        restored = restored_outputs["restored"]
-        write_image(session / "restored_baseline.jpg", restored_outputs["baseline"])
-        write_image(session / "restored.jpg", restored)
+ALL_STEPS = ("stitch", "restore", "depth", "index")
 
-        metrics: dict[str, object] = {}
-        clean_image = None
-        clean_file = request.files.get("clean")
-        if clean_file:
-            try:
-                clean = decode_upload(clean_file)
-                clean_image = clean
-                evaluated = restoration.evaluate(clean, {"baseline": restored_outputs["baseline"], "enhanced": restored})
-                metrics = evaluated
-            except (*USER_ERRORS, cv2.error) as error:
-                metrics = {"error": str(error)}
 
-        # So sánh trực quan (TV2, mã 16): crop phóng to + ảnh sai khác so với ảnh sạch (nếu có)
-        compare = restoration.comparison(base_image, restored_outputs, clean_image)
-        write_image(session / "compare_crops.png", compare["crop_strip"])
-        compare_files = {"compare_crops": "compare_crops.png"}
-        for key in ("diff_baseline", "diff_restored"):
-            if key in compare:
-                write_image(session / f"{key}.png", compare[key])
-                compare_files[key] = f"{key}.png"
+def run_pipeline(job: str):
+    """Chạy các bước được chọn (`steps`, mặc định cả 4). Có `session` thì nối tiếp kết quả đã có."""
+    steps = [s for s in request.form.get("steps", ",".join(ALL_STEPS)).split(",") if s in ALL_STEPS]
+    if not steps:
+        return error_response("invalid_step", "Chưa chọn bước xử lý nào.")
+    previous = request.form.get("session", "")
+    files = request.files.getlist("images")
 
-        # Bước 3 – chiều sâu (TV2)
-        depth_result = depth.estimate_depth(restored)
-        depth.save_depth(session / "depth_raw.png", depth_result.depth)
-        write_image(session / "depth_map.jpg", depth.depth_to_color(depth_result.depth))
-        write_image(session / "foreground_mask.png", depth_result.foreground_mask)
-        write_image(session / "object_edges.png", depth_result.edges)
+    if previous:
+        session = RESULTS_ROOT / previous
+        if not re.fullmatch(r"[0-9a-f]{32}", previous) or not (session / "pipeline.json").exists():
+            return error_response("missing_session", "Phiên không còn tồn tại.", 404)
+        state = json.loads((session / "pipeline.json").read_text(encoding="utf-8"))
+    else:
+        if not 1 <= len(files) <= 3:
+            return error_response("invalid_image_count", "Cần tải từ 1 đến 3 ảnh.")
+        if "stitch" not in steps and len(files) != 1:
+            return error_response("invalid_image_count", "Chạy riêng bước này chỉ nhận 1 ảnh.")
+        session = new_session_dir()
+        state = {"session": session.name, "done": [], "images": {}}
 
-        intensity = max(0.0, min(1.0, float(request.form.get("intensity", "55")) / 100.0))
-        effected, soft_mask = depth.apply_effect(restored, depth_result.depth, intensity)
-        write_image(session / "effect.jpg", effected)
-        write_image(session / "soft_mask.png", soft_mask)
+    try:
+        if not previous:
+            uploads: list[np.ndarray] = []
+            for index, file_storage in enumerate(files):
+                image = decode_upload(file_storage)
+                write_image(session / f"upload_{index + 1}.jpg", image)
+                uploads.append(image)
+            write_image(session / "panorama.jpg", uploads[0])  # đầu vào bước 2 nếu bỏ qua bước ghép
+            state["images"]["input"] = result_path(session, "upload_1.jpg")
+            state["images"]["panorama"] = result_path(session, "panorama.jpg")
+        elif "stitch" in steps:
+            return error_response("invalid_step", "Bước ghép ảnh cần tải ảnh lên trong phiên mới.")
 
-        # Bước 4 – thêm ảnh đã phục hồi (mặc định) và ảnh hiệu ứng (tuỳ chọn) vào chỉ mục tìm kiếm (TV3)
-        search_index = index_session_outputs(session, request.form.get("index_effect") in ("1", "true", "on"))
+        if "stitch" in steps:
+            set_stage(job, 1)
+            step_stitch(session, state, uploads)
+        if "restore" in steps:
+            set_stage(job, 2)
+            step_restore(session, state)
+        if "depth" in steps:
+            set_stage(job, 3)
+            step_depth(session, state)
+        if "index" in steps:
+            set_stage(job, 4)
+            step_index(session, state)
 
-        def relative(name: str) -> str:
-            return f"/api/result/{session.name}/{name}"
-
-        response = {
-            "session": session.name,
-            "stitch": stitch_metadata,
-            "stitch_status": stitch.status,
-            "stitch_message": stitch.message,
-            "images": {
-                "panorama": relative("panorama.jpg"),
-                "warp_overlay": relative("warp_overlay.jpg"),
-                "valid_mask": relative("valid_mask.png"),
-                "restored_baseline": relative("restored_baseline.jpg"),
-                "restored": relative("restored.jpg"),
-                "depth_map": relative("depth_map.jpg"),
-                "foreground_mask": relative("foreground_mask.png"),
-                "object_edges": relative("object_edges.png"),
-                "effect": relative("effect.jpg"),
-                "soft_mask": relative("soft_mask.png"),
-                **{key: relative(name) for key, name in compare_files.items()},
-            },
-            "restoration": {
-                "baseline": restoration.METHOD_INFO["baseline"],
-                "enhanced": restoration.METHOD_INFO["enhanced"],
-                "metrics": metrics,
-                "crop_box": list(compare["box"]),
-                "clean_note": compare.get("clean_note"),
-            },
-            "depth": {**depth.METHOD_INFO, "intensity": intensity},
-            "search_index": search_index,
-        }
         (session / "pipeline.json").write_text(
-            json.dumps(response, ensure_ascii=False, indent=2), encoding="utf-8"
+            json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        return jsonify(response)
+        return jsonify(state)
     except (*USER_ERRORS, cv2.error, ValueError, OSError) as error:
-        shutil.rmtree(session, ignore_errors=True)
+        if not previous:
+            shutil.rmtree(session, ignore_errors=True)
         return error_response(getattr(error, "code", "processing_error"), str(error))
+
+
+def result_path(session: Path, name: str) -> str:
+    return f"/api/result/{session.name}/{name}"
+
+
+def mark_done(state: dict, step: str) -> None:
+    if step not in state["done"]:
+        state["done"].append(step)
+
+
+def step_stitch(session: Path, state: dict, uploads: list[np.ndarray]) -> None:
+    """Bước 1 – căn chỉnh & hợp nhất (TV1); cắt viền đen của ảnh ghép (TV2)."""
+    reference_index = max(0, min(len(uploads) - 1, int(request.form.get("reference", "1")) - 1))
+    stitch = stitch_images(uploads, reference_index=reference_index)
+    panorama = stitch.panorama
+    if len(uploads) > 1 and request.form.get("crop", "1") != "0":
+        panorama = cropping.crop_to_valid(stitch.panorama, stitch.valid_mask)
+    write_image(session / "panorama.jpg", panorama)  # nếu rejected: ảnh tham chiếu (fallback)
+    write_image(session / "panorama_full.jpg", stitch.panorama)
+    write_image(session / "warp_overlay.jpg", stitch.warp_overlay)
+    write_image(session / "valid_mask.png", stitch.valid_mask)
+    metadata = stitch.to_dict()
+    (session / "stitch_summary.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    pairs = []
+    for pair in stitch.pairs:
+        folder = f"pair_{pair.source_index + 1}_vs_{pair.reference_index + 1}"
+        for name, visualization in pair.visualizations.items():
+            write_image(session / folder / f"{name}.jpg", visualization)
+        pairs.append({name: result_path(session, f"{folder}/{name}.jpg") for name in pair.visualizations})
+    state.update(stitch=metadata, stitch_status=stitch.status, stitch_message=stitch.message, pair_images=pairs)
+    state["images"].update({
+        name: result_path(session, file) for name, file in (
+            ("panorama", "panorama.jpg"), ("panorama_full", "panorama_full.jpg"),
+            ("warp_overlay", "warp_overlay.jpg"), ("valid_mask", "valid_mask.png"))
+    })
+    mark_done(state, "stitch")
+
+
+def step_restore(session: Path, state: dict) -> None:
+    """Bước 2 – phục hồi và so sánh trực quan (TV2)."""
+    base_image = cv2.imread(str(session / "panorama.jpg"))
+    outputs = restoration.restore(base_image)
+    write_image(session / "restored_baseline.jpg", outputs["baseline"])
+    write_image(session / "restored.jpg", outputs["restored"])
+
+    metrics: dict[str, object] = {}
+    clean_image = None
+    clean_file = request.files.get("clean")
+    if clean_file:
+        try:
+            clean_image = decode_upload(clean_file)
+            metrics = restoration.evaluate(
+                clean_image, {"baseline": outputs["baseline"], "enhanced": outputs["restored"]})
+        except (*USER_ERRORS, cv2.error) as error:
+            metrics = {"error": str(error)}
+
+    compare = restoration.comparison(base_image, outputs, clean_image)  # mã 16
+    write_image(session / "compare_crops.png", compare["crop_strip"])
+    files = {"restored_baseline": "restored_baseline.jpg", "restored": "restored.jpg",
+             "compare_crops": "compare_crops.png"}
+    for key in ("diff_baseline", "diff_restored"):
+        if key in compare:
+            write_image(session / f"{key}.png", compare[key])
+            files[key] = f"{key}.png"
+    state["images"].update({key: result_path(session, name) for key, name in files.items()})
+    state["restoration"] = {
+        "baseline": restoration.METHOD_INFO["baseline"],
+        "enhanced": restoration.METHOD_INFO["enhanced"],
+        "metrics": metrics,
+        "crop_box": list(compare["box"]),
+        "clean_note": compare.get("clean_note"),
+    }
+    mark_done(state, "restore")
+
+
+def step_depth(session: Path, state: dict) -> None:
+    """Bước 3 – chiều sâu (TV2). Chạy riêng thì dùng thẳng ảnh tải lên."""
+    source = session / "restored.jpg"
+    if "restore" not in state["done"]:
+        write_image(source, cv2.imread(str(session / "panorama.jpg")))
+        state["images"]["restored"] = result_path(session, "restored.jpg")
+    restored = cv2.imread(str(source))
+    result = depth.estimate_depth(restored)
+    depth.save_depth(session / "depth_raw.png", result.depth)
+    write_image(session / "depth_map.jpg", depth.depth_to_color(result.depth))
+    write_image(session / "foreground_mask.png", result.foreground_mask)
+    write_image(session / "object_edges.png", result.edges)
+    intensity = max(0.0, min(1.0, float(request.form.get("intensity", "55")) / 100.0))
+    effected, soft_mask = depth.apply_effect(restored, result.depth, intensity)
+    write_image(session / "effect.jpg", effected)
+    write_image(session / "soft_mask.png", soft_mask)
+    state["images"].update({
+        key: result_path(session, name) for key, name in (
+            ("depth_map", "depth_map.jpg"), ("foreground_mask", "foreground_mask.png"),
+            ("object_edges", "object_edges.png"), ("effect", "effect.jpg"), ("soft_mask", "soft_mask.png"))
+    })
+    state["depth"] = {**depth.METHOD_INFO, "intensity": intensity}
+    mark_done(state, "depth")
+
+
+def step_index(session: Path, state: dict) -> None:
+    """Bước 4 – thêm ảnh đã phục hồi (và tuỳ chọn ảnh hiệu ứng) vào chỉ mục tìm kiếm (TV3)."""
+    if "index" in state["done"]:
+        return  # không thêm trùng khi bấm lại
+    if not (session / "restored.jpg").exists():
+        raise PipelineError("invalid_step", "Cần chạy bước phục hồi trước khi lưu vào thư viện.")
+    include_effect = request.form.get("index_effect") in ("1", "true", "on") and (session / "effect.jpg").exists()
+    state["search_index"] = index_session_outputs(session, include_effect)
+    mark_done(state, "index")
 
 
 @app.post("/api/effect")
@@ -335,4 +453,7 @@ def export_session(session_name: str):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    # Không bật debug: bộ tự nạp lại sẽ khởi động lại máy chủ giữa lượt chạy khi mã nguồn thay đổi.
+    MODELS_READY.clear()
+    threading.Thread(target=warm_up, daemon=True).start()
+    app.run(host="127.0.0.1", port=5000, debug=False, threaded=True)

@@ -8,100 +8,177 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <p class="eyebrow">NHẬP MÔN XỬ LÝ ẢNH &amp; VIDEO</p>
-      <h1>Intelligent Media Restoration Studio</h1>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">IM</span>
+      <div>
+        <h1>Intelligent Media Restoration Studio</h1>
+        <p>Nhập môn xử lý ảnh &amp; video · Nhóm 203</p>
+      </div>
     </div>
-    <div class="status" id="appStatus">Đang kiểm tra...</div>
+    <nav>
+      <a href="#workspace">Xử lý ảnh</a>
+      <a href="#search">Tìm ảnh</a>
+    </nav>
+    <div class="status" id="appStatus">Đang kết nối…</div>
   </header>
 
   <main>
-    <section class="panel upload-panel">
-      <div class="section-heading">
-        <div><span class="step-number">01</span><h2>Căn chỉnh &amp; hợp nhất</h2></div>
-        <span class="badge" id="stitchBadge">Chưa chạy</span>
-      </div>
-      <div class="upload-grid">
+    <div class="workspace" id="workspace">
+      <!-- ============ Đầu vào ============ -->
+      <aside class="panel input-panel">
+        <h2>Ảnh đầu vào</h2>
+
+        <div class="modes" role="radiogroup" aria-label="Cách xử lý">
+          <label><input type="radio" name="mode" value="all" checked><span>Một lượt 4 bước</span></label>
+          <label><input type="radio" name="mode" value="step"><span>Từng chức năng</span></label>
+        </div>
+
         <label class="dropzone" id="dropzone">
           <input type="file" id="images" accept="image/png,image/jpeg" multiple>
-          <strong>Chọn 1–3 ảnh màu</strong>
-          <span>S1–S4, JPG hoặc PNG</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <strong>Kéo thả ảnh vào đây</strong>
+          <span>hoặc bấm để chọn 1–3 ảnh màu (JPG, PNG)</span>
         </label>
-        <div class="controls">
-          <label>Ảnh tham chiếu
-            <select id="reference">
-              <option value="1">Ảnh 1</option>
-              <option value="2">Ảnh 2</option>
-              <option value="3">Ảnh 3</option>
-            </select>
+        <div class="thumbs" id="thumbs"></div>
+
+        <div class="samples">
+          <span>Thử nhanh với ảnh mẫu</span>
+          <div>
+            <button type="button" data-sample="coffee">Cà phê (1 ảnh)</button>
+            <button type="button" data-sample="butterfly">Bướm (1 ảnh)</button>
+            <button type="button" data-sample="river">Sông (3 ảnh)</button>
+          </div>
+        </div>
+
+        <details id="options">
+          <summary>Tùy chọn nâng cao</summary>
+          <label class="field">Ảnh tham chiếu khi ghép
+            <select id="reference"><option value="1">Ảnh 1</option></select>
           </label>
-          <label class="clean-label">Ảnh sạch tùy chọn (đo PSNR/SSIM)
+          <label class="field">Ảnh sạch để đo PSNR/SSIM
             <input type="file" id="clean" accept="image/png,image/jpeg">
           </label>
-          <button class="primary" id="runPipeline">Chạy toàn bộ 4 bước</button>
+          <label class="check"><input type="checkbox" id="indexEffect"> Lưu cả ảnh hiệu ứng vào thư viện tìm kiếm</label>
+        </details>
+        <p class="note" id="cleanInfo"></p>
+
+        <label class="check"><input type="checkbox" id="crop" checked> Cắt viền đen của ảnh ghép</label>
+        <button class="primary block" id="runPipeline" disabled>Chạy cả 4 bước</button>
+        <div class="step-buttons" id="stepButtons" hidden>
+          <button data-run="stitch" disabled><b>1. Ghép ảnh</b><small>cần 2–3 ảnh</small></button>
+          <button data-run="restore" disabled><b>2. Phục hồi ảnh</b><small>1 ảnh, hoặc sau khi ghép</small></button>
+          <button data-run="depth" disabled><b>3. Chiều sâu</b><small>1 ảnh, hoặc sau bước trước</small></button>
+          <button data-run="index" disabled><b>4. Lưu vào thư viện</b><small>sau khi phục hồi</small></button>
+        </div>
+        <p class="message" id="pipelineMessage" role="status"></p>
+      </aside>
+
+      <!-- ============ Kết quả ============ -->
+      <section class="panel result-panel">
+        <div class="empty" id="emptyState">
+          <h2>Kết quả sẽ hiện ở đây</h2>
+          <p>Chọn ảnh ở khung bên trái (hoặc bấm một ảnh mẫu), rồi bấm <b>Chạy cả 4 bước</b>, hoặc chọn <b>Từng chức năng</b> để chạy riêng.</p>
+          <ol>
+            <li><b>Ghép ảnh</b><span>Căn chỉnh và hợp nhất các góc chụp</span></li>
+            <li><b>Phục hồi</b><span>Khử nhiễu bằng DRUNet</span></li>
+            <li><b>Chiều sâu</b><span>Làm mờ hậu cảnh theo độ sâu</span></li>
+            <li><b>Lập chỉ mục</b><span>Để tìm lại ảnh bằng câu mô tả</span></li>
+          </ol>
+        </div>
+
+        <div class="progress" id="progress" hidden>
+          <div class="progress-head">
+            <h2 id="progressTitle">Đang xử lý…</h2>
+            <span class="timer" id="timer">0:00</span>
+          </div>
+          <ol class="stages" id="stages">
+            <li data-stage="stitch">Ghép ảnh</li>
+            <li data-stage="restore">Phục hồi ảnh</li>
+            <li data-stage="depth">Chiều sâu</li>
+            <li data-stage="index">Lưu thư viện</li>
+          </ol>
+          <p class="note">Máy chạy bằng CPU: một ảnh mất khoảng 20–60 giây, ba ảnh khoảng 2–3 phút. Kết quả hiện dần sau mỗi bước.</p>
+        </div>
+
+        <div class="choice" id="rejectedChoice" hidden>
+          <p>Không ghép được các ảnh. Bạn có muốn xử lý riêng ảnh tham chiếu không?</p>
+          <button class="primary" id="continueReference">Chỉ xử lý ảnh tham chiếu</button>
+        </div>
+
+        <div id="results" hidden>
+          <div class="tabs" role="tablist">
+            <button role="tab" data-tab="tab-stitch">1. Ghép ảnh <span class="badge" id="stitchBadge"></span></button>
+            <button role="tab" data-tab="tab-restore">2. Phục hồi</button>
+            <button role="tab" data-tab="tab-depth">3. Chiều sâu</button>
+            <a class="button ghost" id="exportLink" href="#">Tải ZIP kết quả</a>
+          </div>
+
+          <div class="tab" id="tab-restore">
+            <div class="compare" id="compare">
+              <img id="afterImage" alt="Ảnh sau phục hồi">
+              <img id="beforeImage" alt="Ảnh trước phục hồi" class="before">
+              <div class="divider" id="divider"></div>
+              <span class="tag left">Trước</span><span class="tag right">Sau phục hồi</span>
+              <input type="range" id="compareRange" min="0" max="100" value="50" aria-label="Kéo để so sánh trước và sau">
+            </div>
+            <p class="note center">Kéo ngang trên ảnh để so sánh trước và sau.</p>
+            <div id="metrics"></div>
+            <h3>Phóng to chi tiết</h3>
+            <div class="gallery" id="compareImages"></div>
+            <p class="note" id="compareNote"></p>
+          </div>
+
+          <div class="tab" id="tab-depth">
+            <label class="slider">Độ mờ hậu cảnh
+              <input type="range" id="intensity" min="0" max="100" value="55">
+              <b id="intensityValue">55%</b>
+            </label>
+            <p class="note center" id="effectStatus"></p>
+            <figure class="hero"><img id="effectImage" alt="Ảnh hiệu ứng chiều sâu"></figure>
+            <div class="gallery three" id="depthImages"></div>
+          </div>
+
+          <div class="tab" id="tab-stitch">
+            <p class="message" id="stitchMessage"></p>
+            <div class="gallery" id="stitchImages"></div>
+            <div id="pairList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ Tìm kiếm ============ -->
+    <section class="panel" id="search">
+      <div class="panel-head">
+        <div>
+          <h2>Tìm ảnh bằng câu mô tả</h2>
+          <p class="note">Gõ tiếng Việt hoặc tiếng Anh. Ảnh bạn vừa xử lý cũng nằm trong thư viện.</p>
         </div>
       </div>
-      <p class="message" id="pipelineMessage"></p>
-      <div class="image-grid" id="stitchImages"></div>
-    </section>
-
-    <section class="pipeline-grid">
-      <article class="panel">
-        <div class="section-heading">
-          <div><span class="step-number">02</span><h2>Phục hồi ảnh</h2></div>
-        </div>
-        <div class="compare-grid" id="restorationImages"></div>
-        <div class="compare-grid" id="compareImages"></div>
-        <p class="message" id="compareNote"></p>
-        <pre class="metrics" id="metrics">Chạy pipeline để xem PSNR/SSIM.</pre>
-      </article>
-
-      <article class="panel">
-        <div class="section-heading">
-          <div><span class="step-number">03</span><h2>Xử lý chiều sâu</h2></div>
-        </div>
-        <label class="slider-label">Cường độ làm mờ hậu cảnh
-          <input type="range" id="intensity" min="0" max="100" value="55">
-          <b id="intensityValue">55%</b>
-        </label>
-        <div class="compare-grid" id="depthImages"></div>
-      </article>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading">
-        <div><span class="step-number">04</span><h2>Tìm ảnh bằng câu mô tả</h2></div>
-        <span class="badge">EN / VI</span>
-      </div>
-      <p class="message" id="searchInfo">Đang kiểm tra mô hình tìm kiếm...</p>
       <div class="search-row">
-        <input id="query" type="text" placeholder="Ví dụ: a butterfly on a flower hoặc con bướm đậu trên hoa">
+        <input id="query" type="search" placeholder="Ví dụ: con bướm đậu trên hoa">
         <select id="topK" aria-label="Số kết quả">
-          <option value="3">Top 3</option>
-          <option value="5" selected>Top 5</option>
-          <option value="10">Top 10</option>
+          <option value="3">3 kết quả</option>
+          <option value="5" selected>5 kết quả</option>
+          <option value="10">10 kết quả</option>
         </select>
         <button class="primary" id="searchButton">Tìm kiếm</button>
       </div>
-      <p class="message" id="searchMessage"></p>
+      <p class="message" id="searchMessage" role="status"></p>
       <div class="search-results" id="searchResults"></div>
-      <div class="library-tools">
-        <label class="check"><input type="checkbox" id="indexEffect"> Khi chạy pipeline, lập chỉ mục cả ảnh hiệu ứng (mặc định chỉ ảnh đã phục hồi)</label>
-        <a class="secondary" id="exportLibrary" href="/api/library/export">Xuất bộ sưu tập + chỉ mục (ZIP)</a>
-        <label class="file-button">Nhập bộ sưu tập ZIP<input type="file" id="importLibrary" accept=".zip"></label>
-      </div>
-      <p class="message" id="libraryMessage"></p>
-    </section>
-
-    <section class="panel export-panel">
-      <div>
-        <h2>Xuất kết quả phiên</h2>
-        <p>Lưu panorama, ảnh phục hồi, depth map, hiệu ứng và metadata JSON.</p>
-      </div>
-      <a class="secondary" id="exportLink" href="#" aria-disabled="true">Chờ phiên chạy</a>
+      <details class="library">
+        <summary>Quản lý thư viện ảnh</summary>
+        <p class="note" id="searchInfo"></p>
+        <div class="row">
+          <a class="button ghost" id="exportLibrary" href="/api/library/export">Xuất thư viện (ZIP)</a>
+          <label class="button ghost">Nhập thư viện (ZIP)<input type="file" id="importLibrary" accept=".zip" hidden></label>
+        </div>
+        <p class="message" id="libraryMessage"></p>
+      </details>
     </section>
   </main>
 
+  <dialog id="lightbox"><img alt="Ảnh phóng to"><p></p></dialog>
   <script src="/static/app.js"></script>
 </body>
 </html>
