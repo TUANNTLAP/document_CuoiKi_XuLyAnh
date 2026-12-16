@@ -16,8 +16,8 @@ async function loadStatus() {
   }
 }
 
-function card(url, label) {
-  return `<div class="image-card"><img src="${url}" alt="${label}"><span>${label}</span></div>`;
+function card(url, label, extraClass = '') {
+  return `<div class="image-card ${extraClass}"><img src="${url}" alt="${label}"><span>${label}</span></div>`;
 }
 
 document.getElementById('runPipeline').addEventListener('click', async () => {
@@ -58,7 +58,16 @@ document.getElementById('runPipeline').addEventListener('click', async () => {
     card(data.images.valid_mask, 'Valid mask');
   document.getElementById('restorationImages').innerHTML =
     card(data.images.restored_baseline, 'Baseline') +
-    card(data.images.restored, 'Enhanced (NLM)');
+    card(data.images.restored, `Enhanced · ${String(data.restoration.enhanced).split(' (')[0]}`);
+
+  const box = data.restoration.crop_box || [];
+  document.getElementById('compareImages').innerHTML =
+    card(data.images.compare_crops,
+         `Cùng một vùng ${box[2] || ''}×${box[2] || ''} px phóng to: ảnh hỏng · baseline · enhanced` +
+         (data.images.diff_restored ? ' · ảnh sạch' : ''), 'wide') +
+    (data.images.diff_baseline ? card(data.images.diff_baseline, 'Sai khác so với ảnh sạch: baseline (tối = tốt)') : '') +
+    (data.images.diff_restored ? card(data.images.diff_restored, 'Sai khác so với ảnh sạch: enhanced (tối = tốt)') : '');
+  document.getElementById('compareNote').textContent = data.restoration.clean_note || '';
 
   const metric = data.restoration.metrics;
   document.getElementById('metrics').textContent =

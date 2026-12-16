@@ -1,0 +1,35 @@
+{
+  "set": "coffee",
+  "title": "Ảnh đơn coffee (có ảnh sạch)",
+  "inputs": [
+    "input/single/noise/coffee.jpg"
+  ],
+  "clean": "input/single/clean/coffee.jpg",
+  "stitch_status": "accepted",
+  "stitch_message": "Chỉ có một ảnh; bỏ qua căn chỉnh và chuyển ảnh tham chiếu sang bước kế tiếp.",
+  "metrics": {
+    "noisy": {
+      "psnr": 23.594751561344346,
+      "ssim": 0.42890861156538446
+    },
+    "baseline": {
+      "psnr": 26.37964646674261,
+      "ssim": 0.6868511032821972
+    },
+    "restored": {
+      "psnr": 31.2120877081049,
+      "ssim": 0.8456171916741081
+    }
+  },
+  "crop_box": [
+    212,
+    0,
+    128
+  ],
+  "clean_note": null,
+  "seconds": {
+    "stitching": 0.0,
+    "restoration": 13.2,
+    "depth": 4.6
+  }
+}

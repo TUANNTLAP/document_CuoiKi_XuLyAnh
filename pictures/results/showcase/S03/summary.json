@@ -1,0 +1,23 @@
+{
+  "set": "S03",
+  "title": "Bộ 2 ảnh S03 cầu đá cổ",
+  "inputs": [
+    "input/scenes/S03_cau_da_co/noise/view1.jpg",
+    "input/scenes/S03_cau_da_co/noise/view2.jpg"
+  ],
+  "clean": null,
+  "stitch_status": "accepted",
+  "stitch_message": "Đã căn chỉnh các ảnh vào hệ tọa độ ảnh tham chiếu và hợp nhất thành công.",
+  "metrics": {},
+  "crop_box": [
+    123,
+    1011,
+    128
+  ],
+  "clean_note": null,
+  "seconds": {
+    "stitching": 0.7,
+    "restoration": 21.5,
+    "depth": 3.0
+  }
+}

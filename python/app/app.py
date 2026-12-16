@@ -160,14 +160,25 @@ def pipeline():
         write_image(session / "restored.jpg", restored)
 
         metrics: dict[str, object] = {}
+        clean_image = None
         clean_file = request.files.get("clean")
         if clean_file:
             try:
                 clean = decode_upload(clean_file)
+                clean_image = clean
                 evaluated = restoration.evaluate(clean, {"baseline": restored_outputs["baseline"], "enhanced": restored})
                 metrics = evaluated
             except (*USER_ERRORS, cv2.error) as error:
                 metrics = {"error": str(error)}
+
+        # So sánh trực quan (TV2, mã 16): crop phóng to + ảnh sai khác so với ảnh sạch (nếu có)
+        compare = restoration.comparison(base_image, restored_outputs, clean_image)
+        write_image(session / "compare_crops.png", compare["crop_strip"])
+        compare_files = {"compare_crops": "compare_crops.png"}
+        for key in ("diff_baseline", "diff_restored"):
+            if key in compare:
+                write_image(session / f"{key}.png", compare[key])
+                compare_files[key] = f"{key}.png"
 
         # Bước 3 – chiều sâu (TV2)
         depth_result = depth.estimate_depth(restored)
@@ -203,11 +214,14 @@ def pipeline():
                 "object_edges": relative("object_edges.png"),
                 "effect": relative("effect.jpg"),
                 "soft_mask": relative("soft_mask.png"),
+                **{key: relative(name) for key, name in compare_files.items()},
             },
             "restoration": {
                 "baseline": restoration.METHOD_INFO["baseline"],
                 "enhanced": restoration.METHOD_INFO["enhanced"],
                 "metrics": metrics,
+                "crop_box": list(compare["box"]),
+                "clean_note": compare.get("clean_note"),
             },
             "depth": {**depth.METHOD_INFO, "intensity": intensity},
             "search_index": search_index,

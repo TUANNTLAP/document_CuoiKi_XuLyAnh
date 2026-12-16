@@ -1,0 +1,24 @@
+{
+  "set": "S02",
+  "title": "Bộ 3 ảnh S02 sông thành phố",
+  "inputs": [
+    "input/scenes/S02_song_thanh_pho/noise/view1.jpg",
+    "input/scenes/S02_song_thanh_pho/noise/view2.jpg",
+    "input/scenes/S02_song_thanh_pho/noise/view3.jpg"
+  ],
+  "clean": null,
+  "stitch_status": "accepted",
+  "stitch_message": "Đã căn chỉnh các ảnh vào hệ tọa độ ảnh tham chiếu và hợp nhất thành công.",
+  "metrics": {},
+  "crop_box": [
+    415,
+    2038,
+    128
+  ],
+  "clean_note": null,
+  "seconds": {
+    "stitching": 1.0,
+    "restoration": 57.7,
+    "depth": 3.4
+  }
+}

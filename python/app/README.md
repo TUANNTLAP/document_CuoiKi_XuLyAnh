@@ -26,8 +26,8 @@ Mở `http://127.0.0.1:5000`.
 | Bước | Module | Hiện tại |
 |---|---|---|
 | 1 | `pipeline/stitching.py` | SIFT + ratio test + RANSAC homography |
-| 2 | `pipeline/restoration.py` | Baseline Gaussian + median; phương pháp nhóm: Fast Non-local Means (bản tạm) |
-| 3 | `pipeline/depth.py` | Pseudo-depth chạy offline (bản tạm, chờ MiDaS/Depth Anything) |
+| 2 | `pipeline/restoration.py` | Baseline Gaussian + median; phương pháp nhóm: DRUNet (`RESTORATION_BACKEND=nlm` để chạy offline) |
+| 3 | `pipeline/depth.py` | Depth Anything V2 Small + vùng chọn mềm (`DEPTH_BACKEND=pseudo` để chạy offline) |
 | 4 | `pipeline/retrieval.py` | So khớp caption EN + VI (bản tạm, chờ OpenCLIP) |
 
 Mỗi phiên lưu trong `results/<mã phiên>/`; depth thô lưu ở `depth_raw.png` (16 bit) để

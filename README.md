@@ -2,7 +2,7 @@
 
 README này là điểm bắt đầu cho cả nhóm: cách chạy, cấu trúc thư mục, quy định làm việc chung,
 rồi trạng thái từng phần theo phân công. Ứng dụng web đã chạy đủ 4 bước (ghép → phục hồi →
-chiều sâu → tìm kiếm); bước 2 và 3 hiện vẫn là bản tạm, chờ TV2 thay.
+chiều sâu → tìm kiếm). Bước 2 (DRUNet) và bước 3 (Depth Anything V2 Small) đã được TV2 thay bản tạm.
 
 ## Bắt đầu nhanh (đọc trước)
 
@@ -29,6 +29,16 @@ OpenCLIP từ Hugging Face vào `python/models/` (vài phút). Từ lần sau ch
 - Chưa có mô hình: bước 1–3 vẫn chạy bình thường, chỉ ô tìm kiếm báo lỗi `model_missing`.
 - Cảnh báo `symlinks` / `unauthenticated requests` khi tải trên Windows là vô hại.
 
+**Model bước 2 và 3 (TV2)** cũng tự tải ở lần chạy đầu, và cùng nằm trong `python/models/` (không đưa lên git):
+
+| Bước | Model | Kích thước | Nơi lưu | Chạy offline |
+|---|---|---|---|---|
+| 2 – phục hồi | DRUNet (`deepinv`, `drunet_deepinv_color_finetune_22k`) | ~125 MB | `python/models/torch_hub/checkpoints/` | `$env:RESTORATION_BACKEND="nlm"` (Non-local Means, không cần model) |
+| 3 – chiều sâu | `depth-anything/Depth-Anything-V2-Small-hf` | ~100 MB | `python/models/hf/` | `$env:DEPTH_BACKEND="pseudo"` (heuristic, chất lượng thấp) |
+
+Thiếu model và không tải được → app báo `model_missing` kèm cách xử lý. Cả hai chạy trên CPU:
+khoảng 3–19 giây/ảnh cho bước 2 và 1–4 giây/ảnh cho bước 3 (lần đầu thêm thời gian nạp model).
+
 Lệnh hay dùng:
 
 | Việc | Lệnh |
@@ -37,6 +47,9 @@ Lệnh hay dùng:
 | Ghép ảnh clean S1–S4 (bước 1) | `python python\pipeline\stitching.py --all-clean` |
 | Chạy các ca kiểm thử của TV1 | `python python\scripts\validate.py` |
 | Đánh giá tìm kiếm với `queries.csv` (bước 4) | `python python\scripts\eval_retrieval.py` |
+| Đánh giá phục hồi: PSNR/SSIM/thời gian, crop, ảnh sai khác (bước 2) | `python python\scripts\eval_restoration.py` |
+| Hình minh hoạ chiều sâu: depth map, vùng chọn, biên, hiệu ứng (bước 3) | `python python\scripts\eval_depth.py` |
+| Kết quả minh hoạ từng bước trên 3 bộ ảnh mẫu (mã 38) | `python python\scripts\make_showcase.py` |
 
 Các thư mục **tự sinh khi chạy, không đưa lên git**: `python/models/` (weights),
 `python/search_data/` (thư viện + chỉ mục tìm kiếm), `python/app/results/<mã phiên>/`.
@@ -60,7 +73,7 @@ document_CuoiKi_XuLyAnh/
 └── pictures/                 # chỉ chứa dữ liệu
     ├── input/                # bộ ảnh đầu vào (xem input/README.md)
     ├── output/
-    └── results/              # kết quả minh họa: stitching/, tv1_validation/
+    └── results/              # kết quả minh họa: stitching/, tv1_validation/, restoration/, depth/, retrieval/
 ```
 
 Mọi lệnh bên dưới chạy từ **thư mục gốc** repository. Quy định chia file và API giữa các thành viên: xem mục
@@ -76,8 +89,8 @@ Nhóm đã thống nhất: **`python/app/app.py` chỉ nhận request, gọi hà
 | File | Bước | Phụ trách | Ghi chú |
 |---|---|---|---|
 | `python/pipeline/stitching.py` | 1 – căn chỉnh & hợp nhất | TV1 | |
-| `python/pipeline/restoration.py` | 2 – phục hồi | TV2 | hiện là bản tạm (Gaussian+median / Fast NLM) |
-| `python/pipeline/depth.py` | 3 – chiều sâu | TV2 | hiện là pseudo-depth tạm |
+| `python/pipeline/restoration.py` | 2 – phục hồi | TV2 | baseline Gaussian+median; phương pháp nhóm DRUNet (nhiễu Gauss σ=25) |
+| `python/pipeline/depth.py` | 3 – chiều sâu | TV2 | Depth Anything V2 Small + vùng chọn mềm (guided filter) + làm mờ hậu cảnh |
 | `python/pipeline/retrieval.py` | 4 – tìm kiếm | TV3 | OpenCLIP `xlm-roberta-base-ViT-B-32`, fp16 – xem [`RETRIEVAL.md`](python/pipeline/RETRIEVAL.md) |
 | `python/app/templates/`, `python/app/static/` | giao diện | TV3 | |
 | `python/app/app.py` | route, nối pipeline | TV1 | sửa route mới cần báo TV1 |
@@ -164,9 +177,9 @@ Workbook tham chiếu: [`docs/Ke_hoach_do_an_cuoi_ky.xlsx`](docs/Ke_hoach_do_an_
 
 | Sheet | Trạng thái đang ghi trong workbook | Bằng chứng trong repository |
 |---|---|---|
-| Công việc | Các việc vẫn là `Chưa làm`, 0% | Các việc stitching TV1 (mã 5–11) đã có code và test; các việc setup/integrate/bài nộp còn thiếu hoặc một phần. |
+| Công việc | Ngày 15/12 TV2 đã cập nhật mã 12–21 (mã 12–15, 17–21 `Hoàn thành`; mã 16 `Đang làm` 60%). Các việc khác vẫn `Chưa làm`, 0% | Các việc stitching TV1 (mã 5–11) đã có code và test; các việc setup/integrate/bài nộp còn thiếu hoặc một phần. |
 | Đối chiếu yêu cầu | `0 / 29` ý đạt; các dòng là `Chưa` | Có bằng chứng cho một phần yêu cầu của bước ghép ảnh, chưa đủ để đánh dấu các yêu cầu tích hợp toàn ứng dụng. |
-| Kiểm thử | Các ca vẫn là `Chưa chạy`; cột kết quả thực tế và ảnh chụp còn trống | KT05, KT06, KT12 đã chạy ở mức module stitching; KT01/KT02 end-to-end chưa thể xác nhận vì các bước khác chưa tích hợp. |
+| Kiểm thử | KT03 và KT09 `Đạt` (TV2; KT03 có ảnh chụp ở `pictures/results/screenshots/`, KT09 thử qua API); KT10 đã ghi kết quả một phần nhưng vẫn `Chưa chạy`; các ca khác còn `Chưa chạy` | KT05, KT06, KT12 đã chạy ở mức module stitching; ngày 15/12 web app chạy trọn 4 bước với 1 ảnh (KT03), truy vấn tiếng Anh và tiếng Việt đều trả đúng ảnh cà phê; ngày 16/12 KT01 (3 ảnh S02) và KT02 (2 ảnh S03) cũng chạy trọn 4 bước trên giao diện và đều `Đạt` (chưa có ảnh chụp màn hình). |
 
 Các trạng thái trong Excel chưa được tự động sửa. Hãy cập nhật chúng sau khi
 nhóm kiểm tra và đính kèm bằng chứng thực tế; không lấy test module thay cho
@@ -216,20 +229,44 @@ vẫn ghi `Chưa chạy` cho đến khi nhóm điền kết quả, cách tiếp 
 | 39 — báo cáo kiến trúc và bước căn chỉnh | README mô tả kỹ thuật; báo cáo PDF cuối cùng chưa được xác nhận. |
 | 45 — đóng gói ZIP cuối | Chưa làm; thực hiện sau khi tích hợp, kiểm thử và hoàn tất báo cáo/slides/demo. |
 
-## Công việc tiếp theo cho TV2
+## TV2 — phần đã làm và phần còn lại
 
-Theo sheet “Công việc”, TV2 phụ trách mã 12–21 và các phần bài nộp liên quan:
+### Đã có (công việc 12–21)
 
-1. **Chọn một kiểu hỏng chính** (mã 12), rồi tạo cặp ảnh clean/hỏng tương ứng
-   (mã 13). Bộ dữ liệu hiện có trong [`pictures/input`](pictures/input/README.md).
-2. Cài baseline cổ điển và phương pháp thứ hai (mã 14–15); ghi rõ cách cài,
-   nguồn và cách lấy weights nếu dùng model.
-3. So sánh ảnh hỏng, baseline và phương pháp nhóm trên cùng crop (mã 16);
-   tính PSNR/SSIM và thời gian chạy khi có ảnh sạch (mã 17).
-4. Trên ảnh đã phục hồi, làm depth map → vùng chọn mềm → hiệu ứng có chỉnh
-   cường độ → lưu/hiển thị kết quả (mã 18–21).
-5. Sau đó bổ sung dữ liệu minh họa và phần báo cáo phục hồi/chiều sâu (mã 38,
-   40). Phụ thuộc chính: 13–17 cần thống nhất kiểu hỏng; 19–21 cần đầu ra depth.
+- **Kiểu hỏng chính: nhiễu Gauss σ=25** (mã 12), dùng cặp clean/noise có sẵn trong
+  [`pictures/input`](pictures/input/README.md) (mã 13).
+- **Bước 2 – [`restoration.py`](python/pipeline/restoration.py)** (mã 14–15, 17): baseline Gaussian 5×5 + median 3;
+  phương pháp nhóm là DRUNet (`deepinv`), σ tự ước lượng (Immerkaer) nhân hệ số 1,6. Hệ số này được chỉnh
+  trên 8 ảnh `noise/` vì ảnh đó đã lưu JPEG nên σ ước lượng bị thấp; vì vậy con số dưới đây hơi lạc quan.
+  Hàm `ssim()` đã đổi sang SSIM chuẩn (cửa sổ Gaussian 11×11); số SSIM cũ không so sánh được.
+- **Kết quả** (`pictures/results/restoration/metrics.md`, trung bình 8 cặp ảnh):
+
+  | | PSNR (dB) | SSIM | Thời gian (CPU) |
+  |---|---|---|---|
+  | Ảnh nhiễu | 23,55 | 0,426 | – |
+  | Baseline | 27,58 | 0,758 | ~0 s |
+  | Non-local Means | 27,41 | 0,725 | 0,5 s |
+  | DRUNet | 32,11 | 0,873 | 11,4 s |
+
+- **Bước 3 – [`depth.py`](python/pipeline/depth.py)** (mã 18–21): Depth Anything V2 Small → vùng chọn mềm
+  (Otsu + smoothstep + guided filter) → làm mờ hậu cảnh nhiều tầng, cường độ 0–1. Hình minh hoạ ở
+  `pictures/results/depth/`.
+- **Test:** [`test_restoration.py`](python/tests/test_restoration.py), [`test_depth.py`](python/tests/test_depth.py);
+  toàn bộ `python -m pytest python\tests -q` → 69 passed, 1 skipped (15/12).
+- **Chạy thử web app (15/12, tắt mô hình tìm kiếm):** 1 ảnh nhiễu và bộ 3 ảnh S02 chạy được bước 1–3; thanh trượt
+  hiệu ứng cập nhật ảnh; các ca lỗi E01, E03, E04, E08 và truy vấn trống báo đúng mã lỗi.
+
+### TV2 còn cần làm
+
+| Mã việc | Còn thiếu |
+|---|---|
+| 16 — so sánh trực quan | Xong ở mức module và giao diện: hàm `restoration.comparison()` và web app hiện crop phóng to (ảnh hỏng · baseline · enhanced · ảnh sạch) cùng ảnh sai khác khi có ảnh sạch cùng tỉ lệ khung. Nhãn "Enhanced (NLM)" đã sửa thành tên phương pháp thật. Lưu ý: phần nối vào `app.py`, `index.html`, `app.js`, `style.css` là file của TV3, TV2 chỉ thêm (không sửa logic cũ); TV3 cần xem lại diff khi gộp. |
+| 38 — dữ liệu và kết quả minh họa | Đã có `python/scripts/make_showcase.py` và kết quả ở `pictures/results/showcase/` (3 bộ: 1, 2, 3 ảnh; ảnh từng bước và `overview.jpg`); nguồn ảnh ở `pictures/input/README.md`. Còn: ảnh chụp màn hình KT01/KT02 (chụp tay), 1–2 bộ ảnh tự chụp nếu kịp. |
+| 40 — báo cáo phục hồi và chiều sâu | Đã có bản nháp [`docs/BaoCao_TV2_PhucHoi_ChieuSau.docx`](docs/BaoCao_TV2_PhucHoi_ChieuSau.docx) (~3,5 trang). Còn: nhóm đọc lại, kiểm tra tài liệu tham khảo, đánh số lại hình/bảng khi gộp (mã 42). |
+| 43 — slides | Đã có khung 14 slide [`docs/Slides_Nhom203_Khung.pptx`](docs/Slides_Nhom203_Khung.pptx), phần bước 2–3 điền đủ số liệu và hình. TV1 điền bước 1 và tình huống lỗi, TV3 điền bước 4 và demo, cả nhóm điền họ tên–MSSV rồi xuất PDF. |
+| 42 — tổng hợp báo cáo PDF | Đã có bản tổng hợp [`docs/BaoCao_Nhom203_TongHop.pdf`](docs/BaoCao_Nhom203_TongHop.pdf) (8 trang nội dung + 1 trang tài liệu tham khảo; nguồn `.docx` cùng thư mục). Phần bước 1 và 4 do TV2 viết từ README và kết quả chạy của TV1/TV3, cần hai bạn rà lại; còn điền họ tên–MSSV, kiểm tra tài liệu tham khảo. |
+| KT10 | Thử xoá weights DRUNet/Depth trên giao diện; chụp màn hình vào sheet "Kiểm thử". KT03 đã đạt (15/12). |
+| KT01, KT02 | Đã chạy `Đạt` ngày 16/12; còn thiếu ảnh chụp màn hình để dán vào sheet "Kiểm thử" và slides. |
 
 ## Công việc tiếp theo cho TV3
 

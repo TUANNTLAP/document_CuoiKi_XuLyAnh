@@ -12,5 +12,8 @@ open_clip_torch>=2.24
 transformers>=4.40
 sentencepiece
 
+# Bước 2 – phục hồi ảnh (TV2): DRUNet pretrained, weights ~125 MB tự tải vào python/models/torch_hub/
+deepinv>=0.3
+
 # Phương án 2 (chỉ tiếng Việt) – ViCLIP-OT, chỉ cài khi dùng RETRIEVAL_BACKEND=viclip-ot:
 #   pip install "transformers>=4.57,<5" "torch>=2.8,<2.10" "torchvision>=0.23,<0.25" timm

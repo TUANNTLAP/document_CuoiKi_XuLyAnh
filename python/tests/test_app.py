@@ -108,3 +108,48 @@ def test_pipeline_adds_restored_image_to_search_index_and_library_routes_work():
 
     results = client.post("/api/search", json={"query": "a single orange fruit", "top_k": 3}).get_json()["results"]
     assert results[0]["url"].startswith("/api/")
+
+
+def _encode(path: Path, resize=None) -> bytes:
+    image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if resize:
+        image = cv2.resize(image, resize)
+    ok, encoded = cv2.imencode(".jpg", image)
+    assert ok
+    return encoded.tobytes()
+
+
+def test_pipeline_returns_crop_and_diff_images_when_clean_has_same_frame(monkeypatch):
+    """Mã 16: có ảnh sạch cùng khung -> crop phóng to + 2 ảnh sai khác; nhãn nêu tên phương pháp thật."""
+    monkeypatch.setenv("RESTORATION_BACKEND", "nlm")
+    monkeypatch.setenv("DEPTH_BACKEND", "pseudo")
+    data = ROOT / "pictures" / "input" / "single"
+    client = app.test_client()
+    response = client.post("/api/pipeline", content_type="multipart/form-data", data={
+        "images": (io.BytesIO(_encode(data / "noise" / "coffee.jpg")), "noisy.jpg"),
+        "clean": (io.BytesIO(_encode(data / "clean" / "coffee.jpg")), "clean.jpg"),
+    })
+    assert response.status_code == 200
+    payload = response.get_json()
+    for key in ("compare_crops", "diff_baseline", "diff_restored"):
+        assert payload["images"][key].endswith(f"{key}.png")
+        assert client.get(payload["images"][key]).status_code == 200
+    assert len(payload["restoration"]["crop_box"]) == 3
+    assert payload["restoration"]["clean_note"] is None
+    assert set(payload["restoration"]["metrics"]) == {"baseline", "enhanced"}
+
+
+def test_pipeline_skips_diff_when_clean_has_other_aspect_ratio(monkeypatch):
+    monkeypatch.setenv("RESTORATION_BACKEND", "nlm")
+    monkeypatch.setenv("DEPTH_BACKEND", "pseudo")
+    data = ROOT / "pictures" / "input" / "single"
+    client = app.test_client()
+    response = client.post("/api/pipeline", content_type="multipart/form-data", data={
+        "images": (io.BytesIO(_encode(data / "noise" / "coffee.jpg")), "noisy.jpg"),
+        "clean": (io.BytesIO(_encode(data / "clean" / "coffee.jpg", resize=(300, 300))), "clean.jpg"),
+    })
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert "compare_crops" in payload["images"]
+    assert "diff_restored" not in payload["images"] and "diff_baseline" not in payload["images"]
+    assert payload["restoration"]["clean_note"]
