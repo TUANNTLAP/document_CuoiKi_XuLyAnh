@@ -268,6 +268,8 @@ vẫn ghi `Chưa chạy` cho đến khi nhóm điền kết quả, cách tiếp 
 | KT10 | Thử xoá weights DRUNet/Depth trên giao diện; chụp màn hình vào sheet "Kiểm thử". KT03 đã đạt (15/12). |
 | KT01, KT02 | Đã chạy `Đạt` ngày 16/12; còn thiếu ảnh chụp màn hình để dán vào sheet "Kiểm thử" và slides. |
 
+> Ghi chú bàn giao TV2 ↔ TV3 (file TV3 đã bị sửa, số liệu bước 4 TV2 viết thay, việc chờ TV3): [`docs/BAN_GIAO_TV3.md`](docs/BAN_GIAO_TV3.md).
+
 ## Công việc tiếp theo cho TV3
 
 Theo sheet “Công việc”, TV3 phụ trách giao diện và tìm kiếm:
