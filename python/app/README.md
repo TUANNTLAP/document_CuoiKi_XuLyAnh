@@ -11,38 +11,45 @@ python python\app\app.py
 
 Mở `http://127.0.0.1:5000`.
 
-## Mở ứng dụng bằng URL HTTPS công khai (Colab + ngrok)
+## Mở ứng dụng bằng URL HTTPS công khai (Colab + Serveo)
 
-Khi chạy trên Google Colab, có thể mở ứng dụng qua tên miền HTTPS do ngrok cấp mà
-không cần chia sẻ địa chỉ IP. URL miễn phí thường là tên miền tạm (`*.ngrok-free.app`),
-không phải tên miền riêng; phiên Colab và tiến trình ứng dụng phải tiếp tục chạy để URL hoạt động.
+Có thể chạy Flask trên Google Colab rồi tạo tunnel SSH qua Serveo.
+**Người xem truy cập URL HTTPS được Serveo in ra, còn ứng dụng vẫn chạy trong phiên Colab.
+Đây là URL tunnel tạm thời, không phải tên miền đã đăng ký riêng; giữ notebook và tunnel
+chạy trong lúc demo.**
 
-1. Tạo tài khoản ngrok và lấy **authtoken**. Trong Colab, lưu token trong **Secrets**
-   với tên `NGROK_AUTHTOKEN` (bật quyền truy cập cho notebook); không ghi token vào mã nguồn.
-2. Clone repository và cài dependencies:
+### Cell 1 — clone dự án và cài dependencies
 
-   ```python
-   from google.colab import userdata
-   import os
+```python
+!git clone https://github.com/TUANNTLAP/document_CuoiKi_XuLyAnh.git
+%cd /content/document_CuoiKi_XuLyAnh
+!python -m pip install -r python/requirements.txt
+```
 
-   os.environ["NGROK_AUTHTOKEN"] = userdata.get("NGROK_AUTHTOKEN")
-   !git clone https://github.com/TUANNTLAP/document_CuoiKi_XuLyAnh.git
-   %cd /content/document_CuoiKi_XuLyAnh
-   !python -m pip install -r python/requirements.txt
-   ```
+### Cell 2 — chạy app nền và mở tunnel
 
-3. Khởi chạy web app:
+```python
+import os
+import subprocess
+import time
 
-   ```python
-   !python python/app/app.py
-   ```
+# Dùng Serveo cho tunnel này, không tạo thêm tunnel ngrok từ app.
+os.environ.pop("NGROK_AUTHTOKEN", None)
+app_process = subprocess.Popen(["python", "python/app/app.py"])
+time.sleep(8)
 
-   Mở URL `https://...ngrok-free.app` được in ra ở dòng **Truy cập ứng dụng**.
-   Không đặt `NGROK_AUTHTOKEN` thì ứng dụng vẫn chạy local như trước tại
-   `http://127.0.0.1:5000`. Nếu đặt `PORT`, app và tunnel cùng sử dụng cổng đó.
+# Thay tên bên dưới nếu Serveo báo tên đã được sử dụng.
+!ssh -o StrictHostKeyChecking=no -R media-restoration-semantic-studio-203:80:localhost:5000 serveo.net
+```
 
-URL công khai cho phép người có đường dẫn gửi request đến ứng dụng; chỉ chia sẻ với người
-được phép và dừng tiến trình/phiên Colab khi trình diễn xong. Không chia sẻ authtoken.
+Mở URL HTTPS được hiện trong output, ví dụ
+`https://media-restoration-semantic-studio-203.serveousercontent.com`.
+Đừng đóng cell tunnel hoặc dừng runtime Colab khi đang demo. Nếu app chưa sẵn sàng sau
+8 giây, đợi thêm rồi mở tunnel lại; nếu cell bị ngắt, chạy lại cell tunnel sau khi xác
+nhận app vẫn chạy.
+
+URL công khai cho phép người có đường dẫn truy cập ứng dụng. Chỉ chia sẻ khi cần demo và
+dừng app/runtime sau đó. Không dùng tunnel này để đưa dữ liệu nhạy cảm lên mạng.
 
 ## API
 
