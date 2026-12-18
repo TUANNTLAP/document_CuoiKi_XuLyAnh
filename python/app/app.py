@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -65,7 +66,25 @@ def warm_up() -> None:
                     print(f"Chưa nạp sẵn được mô hình: {error}")
     finally:
         MODELS_READY.set()
-        print("Sẵn sàng: http://127.0.0.1:5000", flush=True)
+        print("Mô hình đã nạp, ứng dụng sẵn sàng.", flush=True)
+
+
+def start_ngrok_tunnel(port: int) -> str | None:
+    """Mở URL HTTPS công khai khi người chạy đã cấu hình NGROK_AUTHTOKEN."""
+    token = os.environ.get("NGROK_AUTHTOKEN")
+    if not token:
+        return None
+
+    try:
+        from pyngrok import ngrok
+    except ImportError as error:
+        raise RuntimeError(
+            "Đã đặt NGROK_AUTHTOKEN nhưng chưa cài pyngrok. "
+            "Cài bằng: python -m pip install pyngrok"
+        ) from error
+
+    ngrok.set_auth_token(token)
+    return ngrok.connect(addr=port, proto="http").public_url
 
 
 @app.get("/api/samples/<path:filename>")
@@ -454,6 +473,9 @@ def export_session(session_name: str):
 
 if __name__ == "__main__":
     # Không bật debug: bộ tự nạp lại sẽ khởi động lại máy chủ giữa lượt chạy khi mã nguồn thay đổi.
+    port = int(os.environ.get("PORT", "5000"))
+    public_url = start_ngrok_tunnel(port)
     MODELS_READY.clear()
     threading.Thread(target=warm_up, daemon=True).start()
-    app.run(host="127.0.0.1", port=5000, debug=False, threaded=True)
+    print(f"Truy cập ứng dụng: {public_url or f'http://127.0.0.1:{port}'}", flush=True)
+    app.run(host="127.0.0.1", port=port, debug=False, threaded=True)

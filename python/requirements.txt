@@ -2,6 +2,7 @@ numpy>=1.24
 opencv-python>=4.8
 flask>=3.0
 pillow>=10.0
+pyngrok>=7.2
 
 # Bước 4 – tìm ảnh bằng câu mô tả (TV3): OpenCLIP xlm-roberta-base-ViT-B-32, fp16
 # Windows/macOS: pip cài bản CPU. Linux không GPU nên cài torch bản CPU trước cho nhẹ:

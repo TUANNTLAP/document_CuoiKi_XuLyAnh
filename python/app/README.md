@@ -11,6 +11,39 @@ python python\app\app.py
 
 Mở `http://127.0.0.1:5000`.
 
+## Mở ứng dụng bằng URL HTTPS công khai (Colab + ngrok)
+
+Khi chạy trên Google Colab, có thể mở ứng dụng qua tên miền HTTPS do ngrok cấp mà
+không cần chia sẻ địa chỉ IP. URL miễn phí thường là tên miền tạm (`*.ngrok-free.app`),
+không phải tên miền riêng; phiên Colab và tiến trình ứng dụng phải tiếp tục chạy để URL hoạt động.
+
+1. Tạo tài khoản ngrok và lấy **authtoken**. Trong Colab, lưu token trong **Secrets**
+   với tên `NGROK_AUTHTOKEN` (bật quyền truy cập cho notebook); không ghi token vào mã nguồn.
+2. Clone repository và cài dependencies:
+
+   ```python
+   from google.colab import userdata
+   import os
+
+   os.environ["NGROK_AUTHTOKEN"] = userdata.get("NGROK_AUTHTOKEN")
+   !git clone https://github.com/TUANNTLAP/document_CuoiKi_XuLyAnh.git
+   %cd /content/document_CuoiKi_XuLyAnh
+   !python -m pip install -r python/requirements.txt
+   ```
+
+3. Khởi chạy web app:
+
+   ```python
+   !python python/app/app.py
+   ```
+
+   Mở URL `https://...ngrok-free.app` được in ra ở dòng **Truy cập ứng dụng**.
+   Không đặt `NGROK_AUTHTOKEN` thì ứng dụng vẫn chạy local như trước tại
+   `http://127.0.0.1:5000`. Nếu đặt `PORT`, app và tunnel cùng sử dụng cổng đó.
+
+URL công khai cho phép người có đường dẫn gửi request đến ứng dụng; chỉ chia sẻ với người
+được phép và dừng tiến trình/phiên Colab khi trình diễn xong. Không chia sẻ authtoken.
+
 ## API
 
 - `POST /api/pipeline`: upload 1–3 ảnh, tham số `reference`, `intensity`, tùy chọn `clean`.

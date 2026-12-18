@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import re
 import sys
+import types
 from pathlib import Path
 
 import cv2
@@ -11,6 +12,32 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 from app.app import app
+
+
+def test_ngrok_tunnel_is_opt_in_and_uses_configured_token(monkeypatch):
+    server = sys.modules["app.app"]
+    monkeypatch.delenv("NGROK_AUTHTOKEN", raising=False)
+    assert server.start_ngrok_tunnel(5000) is None
+
+    calls = []
+    ngrok = types.SimpleNamespace(
+        set_auth_token=lambda token: calls.append(("token", token)),
+        connect=lambda **kwargs: (
+            calls.append(("connect", kwargs)) or types.SimpleNamespace(
+                public_url="https://example.ngrok-free.app"
+            )
+        ),
+    )
+    pyngrok = types.ModuleType("pyngrok")
+    pyngrok.ngrok = ngrok
+    monkeypatch.setitem(sys.modules, "pyngrok", pyngrok)
+    monkeypatch.setenv("NGROK_AUTHTOKEN", "test-token")
+
+    assert server.start_ngrok_tunnel(5000) == "https://example.ngrok-free.app"
+    assert calls == [
+        ("token", "test-token"),
+        ("connect", {"addr": 5000, "proto": "http"}),
+    ]
 
 
 def test_status_and_collection_routes():
