@@ -182,7 +182,15 @@ function canRun(step) {
 function updateButtons() {
   $('runPipeline').disabled = running || !selectedFiles.length;
   document.querySelectorAll('[data-run]').forEach(button => {
-    button.disabled = running || !canRun(button.dataset.run);
+    const enabled = canRun(button.dataset.run);
+    button.disabled = running || !enabled;
+    button.setAttribute('aria-disabled', String(button.disabled));
+    button.title = enabled ? `Chạy riêng: ${STEP_NAMES[button.dataset.run]}` : (
+      button.dataset.run === 'stitch' ? 'Cần chọn 2–3 ảnh để ghép'
+      : button.dataset.run === 'restore' ? 'Cần 1 ảnh hoặc một phiên đã ghép'
+      : button.dataset.run === 'depth' ? 'Cần 1 ảnh hoặc một phiên đã tạo'
+      : 'Cần chạy bước Phục hồi trước'
+    );
   });
   $('continueReference').disabled = running;
   document.querySelectorAll('[data-sample], #images, #clean, #reference, #crop, [name=mode]')
@@ -193,20 +201,37 @@ function updateButtons() {
 document.querySelectorAll('[name=mode]').forEach(radio => radio.addEventListener('change', () => {
   $('runPipeline').hidden = mode() !== 'all';
   $('stepButtons').hidden = mode() !== 'step';
+  updateButtons();
 }));
 
 async function callStep(step) {
   const form = new FormData();
+  const job = (window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`).replace(/[^a-zA-Z0-9-]/g, '').slice(0, 64);
   const fresh = step === 'stitch' || !state;
   if (fresh) selectedFiles.forEach(file => form.append('images', file));
   else form.append('session', state.session);
   form.append('steps', step);
+  form.append('async', '1');
+  form.append('job', job);
   form.append('reference', $('reference').value);
   form.append('crop', $('crop').checked ? '1' : '0');
   form.append('intensity', $('intensity').value);
   form.append('index_effect', $('indexEffect').checked ? '1' : '0');
   if (step === 'restore' && cleanFile) form.append('clean', cleanFile);
-  state = await fetchJson('/api/pipeline', { method: 'POST', body: form });
+  const accepted = await fetchJson('/api/pipeline', { method: 'POST', body: form });
+  if (!accepted.accepted) throw new Error('Máy chủ không nhận được yêu cầu xử lý nền.');
+
+  while (true) {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    const result = await fetchJson(`/api/progress/${encodeURIComponent(job)}`);
+    if (result.status === 'done') {
+      state = result.response;
+      return;
+    }
+    if (result.status === 'failed') {
+      throw new Error(result.response?.error?.message || 'Bước xử lý gặp lỗi.');
+    }
+  }
 }
 
 function showStages(steps, current) {

@@ -54,6 +54,8 @@ dừng app/runtime sau đó. Không dùng tunnel này để đưa dữ liệu nh
 ## API
 
 - `POST /api/pipeline`: upload 1–3 ảnh, tham số `reference`, `intensity`, tùy chọn `clean`.
+- Giao diện gửi `async=1&job=<mã>` để nhận HTTP `202` ngay rồi theo dõi tại
+  `GET /api/progress/<mã>`; cách này tránh proxy Serveo/ngrok trả `502` cho pipeline chạy 2–3 phút.
 - `POST /api/effect`: thay cường độ hiệu ứng bằng `session` và `intensity`.
 - `POST /api/search`: tìm bộ sưu tập bằng `query`, `top_k`.
 - `GET /api/export/<session>`: tải ZIP kết quả.

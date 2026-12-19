@@ -20,6 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from flask import Flask, jsonify, render_template, request, send_file, send_from_directory
+from werkzeug.datastructures import FileStorage
 
 APP_ROOT = Path(__file__).resolve().parent
 RESULTS_ROOT = APP_ROOT / "results"
@@ -40,6 +41,7 @@ COMPUTE_LOCK = threading.Lock()   # pipeline và việc nạp mô hình lúc kh�
 MODELS_READY = threading.Event()
 MODELS_READY.set()
 PROGRESS: dict[str, int] = {}     # job id -> bước đang chạy (0 chờ, 1..4)
+JOBS: dict[str, dict[str, object]] = {}
 SAMPLES_ROOT = APP_ROOT.parents[1] / "pictures" / "input"
 
 
@@ -182,11 +184,77 @@ def collection_image(filename: str):
 
 @app.get("/api/progress/<job>")
 def progress(job: str):
+    result = JOBS.get(job)
+    if result:
+        return jsonify({
+            "stage": PROGRESS.get(job),
+            "warming": not MODELS_READY.is_set(),
+            "status": result["status"],
+            "response": result.get("response"),
+            "http_status": result.get("http_status", 200),
+        })
     return jsonify({"stage": PROGRESS.get(job), "warming": not MODELS_READY.is_set()})
 
 
 @app.post("/api/pipeline")
 def pipeline():
+    if request.form.get("async") == "1":
+        if not USER_SLOT.acquire(blocking=False):
+            return error_response("busy", "Máy đang xử lý lượt trước. Vui lòng đợi lượt đó xong rồi chạy lại.", 429)
+
+        job = request.form.get("job", "")[:64] or uuid.uuid4().hex
+        set_stage(job, 0)
+        JOBS[job] = {"status": "running", "response": None, "http_status": 200}
+
+        form = request.form.to_dict(flat=True)
+        files = {}
+        for name in request.files:
+            files[name] = [
+                {
+                    "name": upload.filename,
+                    "content": upload.read(),
+                    "content_type": upload.mimetype,
+                }
+                for upload in request.files.getlist(name)
+            ]
+
+        def run_async():
+            try:
+                with app.app_context():
+                    data = {key: value for key, value in form.items()}
+                    for name, uploads in files.items():
+                        data[name] = [
+                            FileStorage(
+                                stream=io.BytesIO(upload["content"]),
+                                filename=upload["name"],
+                                content_type=upload["content_type"],
+                            )
+                            for upload in uploads
+                        ]
+                    with app.test_request_context("/api/pipeline", method="POST", data=data):
+                        set_stage(job, 0)
+                        with COMPUTE_LOCK:
+                            response = run_pipeline(job)
+                        status_code = getattr(response, "status_code", 200)
+                        payload = response.get_json(silent=True) if hasattr(response, "get_json") else None
+                        JOBS[job] = {
+                            "status": "failed" if status_code >= 400 else "done",
+                            "response": payload,
+                            "http_status": status_code,
+                        }
+            except Exception as error:
+                JOBS[job] = {
+                    "status": "failed",
+                    "response": {"error": {"code": "processing_error", "message": str(error)}},
+                    "http_status": 500,
+                }
+            finally:
+                PROGRESS.pop(job, None)
+                USER_SLOT.release()
+
+        threading.Thread(target=run_async, daemon=True, name=f"pipeline-{job}").start()
+        return jsonify({"accepted": True, "job": job}), 202
+
     # Mỗi lúc chỉ xử lý một lượt: nhiều lượt chạy chồng trên CPU chậm hơn hàng chục lần (trông như treo).
     if not USER_SLOT.acquire(blocking=False):
         return error_response("busy", "Máy đang xử lý lượt trước. Vui lòng đợi lượt đó xong rồi chạy lại.", 429)

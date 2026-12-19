@@ -4,6 +4,7 @@ import io
 import re
 import sys
 import types
+import time
 from pathlib import Path
 
 import cv2
@@ -240,3 +241,45 @@ def test_single_step_input_errors():
     two = client.post("/api/pipeline", content_type="multipart/form-data", data={
         "steps": "restore", "images": [(io.BytesIO(b"a"), "a.jpg"), (io.BytesIO(b"b"), "b.jpg")]})
     assert two.get_json()["error"]["code"] == "invalid_image_count"
+
+
+def test_single_step_controls_are_exposed_in_the_ui():
+    html = (ROOT / "python" / "app" / "templates" / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "python" / "app" / "static" / "app.js").read_text(encoding="utf-8")
+
+    assert 'value="step"' in html
+    assert 'id="stepButtons"' in html
+    assert all(f'data-run="{step}"' in html for step in ("stitch", "restore", "depth", "index"))
+    assert "button.setAttribute('aria-disabled'" in script
+    assert "$('stepButtons').hidden = mode() !== 'step';" in script
+
+
+def test_async_pipeline_returns_before_processing_finishes(monkeypatch):
+    monkeypatch.setenv("RESTORATION_BACKEND", "nlm")
+    image = _encode(ROOT / "pictures" / "input" / "single" / "noise" / "coffee.jpg")
+    client = app.test_client()
+
+    accepted = client.post(
+        "/api/pipeline",
+        content_type="multipart/form-data",
+        data={
+            "async": "1",
+            "job": "async-test-job",
+            "steps": "restore",
+            "images": (io.BytesIO(image), "a.jpg"),
+        },
+    )
+    assert accepted.status_code == 202
+    assert accepted.get_json() == {"accepted": True, "job": "async-test-job"}
+
+    for _ in range(120):
+        result = client.get("/api/progress/async-test-job")
+        payload = result.get_json()
+        if payload["status"] in ("done", "failed"):
+            break
+        time.sleep(0.5)
+    else:
+        raise AssertionError("Async pipeline did not finish")
+
+    assert payload["status"] == "done"
+    assert "restore" in payload["response"]["done"]

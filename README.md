@@ -88,15 +88,21 @@ Nhóm đã thống nhất: **`python/app/app.py` chỉ nhận request, gọi hà
 
 | File | Bước | Phụ trách | Ghi chú |
 |---|---|---|---|
-| `python/pipeline/stitching.py` | 1 – căn chỉnh & hợp nhất | TV1 | |
+| `python/pipeline/stitching.py` | 1 – căn chỉnh & hợp nhất | TV1 | ghép 1–3 ảnh, xử lý các trường hợp`accepted/rejected`, xử lý test case |
 | `python/pipeline/restoration.py` | 2 – phục hồi | TV2 | baseline Gaussian+median; phương pháp nhóm DRUNet (nhiễu Gauss σ=25) |
 | `python/pipeline/depth.py` | 3 – chiều sâu | TV2 | Depth Anything V2 Small + vùng chọn mềm (guided filter) + làm mờ hậu cảnh |
 | `python/pipeline/retrieval.py` | 4 – tìm kiếm | TV3 | OpenCLIP `xlm-roberta-base-ViT-B-32`, fp16 – xem [`RETRIEVAL.md`](python/pipeline/RETRIEVAL.md) |
 | `python/app/templates/`, `python/app/static/` | giao diện | TV3 | |
-| `python/app/app.py` | route, nối pipeline | TV1 | sửa route mới cần báo TV1 |
+| `python/app/app.py` | route, nối pipeline | TV1 | Xử lý route Flask/Web API, nhận và kiểm tra ảnh tải lên, điều phối bốn bước pipeline, lưu kết quả và trả phản hồi cho giao diện. |
 | `python/pipeline/errors.py`, `paths.py` | dùng chung | cả nhóm | đổi phải báo cả nhóm |
 
 Chỉ sửa file của mình. Cần sửa file người khác thì nhắn người đó hoặc mở Pull Request để họ duyệt.
+
+#### `app.py` làm gì, làm gì không
+
+- **Dùng để:** cung cấp route Flask, đọc/kiểm tra file tải lên, gọi hàm ghép–phục hồi–chiều sâu–tìm kiếm, lưu ảnh/JSON và trả kết quả cho trình duyệt.
+- **Không dùng để:** viết thuật toán ghép ảnh, PSNR/SSIM, depth map, lọc ảnh, embedding hoặc tìm kiếm; phần này thuộc các module trong `python/pipeline/`.
+- Luồng tóm tắt: **request → giải mã ảnh → gọi pipeline 1–4 → lưu session/result → trả JSON hoặc file**.
 
 ### 2. API công khai (hợp đồng giữa các module)
 
